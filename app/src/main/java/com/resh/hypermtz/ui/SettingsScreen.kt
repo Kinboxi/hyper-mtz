@@ -26,9 +26,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.resh.hypermtz.BuildConfig
+import com.resh.hypermtz.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -45,7 +47,7 @@ fun SettingsScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(title = { Text("Система", fontWeight = FontWeight.SemiBold) })
+            TopAppBar(title = { Text(stringResource(R.string.nav_system), fontWeight = FontWeight.SemiBold) })
         },
     ) { padding ->
         LazyColumn(
@@ -61,13 +63,16 @@ fun SettingsScreen(
                         modifier = Modifier.padding(16.dp),
                         verticalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
-                        Text("Пристрій", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                        InfoRow("Модель", "${health?.deviceModel ?: "—"} (${health?.productName ?: "—"})")
-                        InfoRow("Прошивка", health?.hyperOsVersion ?: "—")
-                        InfoRow("Android", "${health?.androidVersion ?: "—"} (SDK ${health?.sdkInt ?: "—"})")
-                        InfoRow("Root (Magisk)", if (health?.hasRoot == true) "Активний" else "Немає")
-                        InfoRow("SELinux теми", health?.themeDirSelinux ?: "—")
-                        InfoRow("Бекапів", "${health?.backupCount ?: 0}")
+                        Text(stringResource(R.string.settings_device), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                        InfoRow(stringResource(R.string.settings_model), "${health?.deviceModel ?: "—"} (${health?.productName ?: "—"})")
+                        InfoRow(stringResource(R.string.settings_firmware), health?.hyperOsVersion ?: "—")
+                        InfoRow(stringResource(R.string.settings_android), "${health?.androidVersion ?: "—"} (SDK ${health?.sdkInt ?: "—"})")
+                        InfoRow(
+                            stringResource(R.string.settings_root),
+                            stringResource(if (health?.hasRoot == true) R.string.settings_root_active else R.string.settings_root_missing),
+                        )
+                        InfoRow(stringResource(R.string.settings_selinux), health?.themeDirSelinux ?: "—")
+                        InfoRow(stringResource(R.string.settings_backups_count), "${health?.backupCount ?: 0}")
                     }
                 }
             }
@@ -78,16 +83,19 @@ fun SettingsScreen(
                         modifier = Modifier.padding(16.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        Text("Захист Vector", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                        Text(stringResource(R.string.settings_vector_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                         if (vector?.vectorInstalled == true) {
-                            InfoRow("Версія", "v${vector.frameworkVersion ?: "?"} (API ${vector.apiVersion ?: "?"})")
-                            InfoRow("Модуль", if (vector.moduleEnabled) "Увімкнено" else "Вимкнено")
+                            InfoRow(stringResource(R.string.settings_vector_version), "v${vector.frameworkVersion ?: "?"} (API ${vector.apiVersion ?: "?"})")
                             InfoRow(
-                                "Scope",
+                                stringResource(R.string.settings_vector_module),
+                                stringResource(if (vector.moduleEnabled) R.string.settings_vector_enabled else R.string.settings_vector_disabled),
+                            )
+                            InfoRow(
+                                stringResource(R.string.settings_vector_scope),
                                 if (vector.scopesConfigured) {
                                     "system + thememanager"
                                 } else {
-                                    "Бракує: ${vector.missingScopes.joinToString()}"
+                                    stringResource(R.string.settings_vector_missing_scope, vector.missingScopes.joinToString())
                                 },
                             )
                             if (!vector.isReady) {
@@ -97,12 +105,12 @@ fun SettingsScreen(
                                     enabled = !state.isBusy,
                                     modifier = Modifier.fillMaxWidth(),
                                 ) {
-                                    Text("Увімкнути захист у Vector")
+                                    Text(stringResource(R.string.settings_vector_enable_btn))
                                 }
                             }
                         } else {
                             Text(
-                                "Vector (LSPosed) не виявлено. Теми працюватимуть, але HyperOS може скинути їх через 24 години.",
+                                stringResource(R.string.settings_vector_not_found),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -117,27 +125,27 @@ fun SettingsScreen(
                         modifier = Modifier.padding(16.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        Text("Дії", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                        Text(stringResource(R.string.settings_actions), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                         OutlinedButton(
                             onClick = onReloadResources,
                             enabled = !state.isBusy && health?.hasRoot == true,
                             modifier = Modifier.fillMaxWidth(),
                         ) {
-                            Text("Оновити ресурси теми")
+                            Text(stringResource(R.string.settings_reload_resources))
                         }
                         OutlinedButton(
                             onClick = onClearCache,
                             enabled = !state.isBusy,
                             modifier = Modifier.fillMaxWidth(),
                         ) {
-                            Text("Очистити кеш прев’ю")
+                            Text(stringResource(R.string.settings_clear_cache))
                         }
                         OutlinedButton(
                             onClick = { confirmReboot = true },
                             enabled = !state.isBusy && health?.hasRoot == true,
                             modifier = Modifier.fillMaxWidth(),
                         ) {
-                            Text("Перезавантажити пристрій")
+                            Text(stringResource(R.string.settings_reboot))
                         }
                     }
                 }
@@ -164,16 +172,16 @@ fun SettingsScreen(
     if (confirmReboot) {
         AlertDialog(
             onDismissRequest = { confirmReboot = false },
-            title = { Text("Перезавантажити телефон?") },
-            text = { Text("Потрібно після ввімкнення Vector-захисту або зміни бут-анімації.") },
+            title = { Text(stringResource(R.string.settings_reboot_dialog_title)) },
+            text = { Text(stringResource(R.string.settings_reboot_dialog_text)) },
             confirmButton = {
                 TextButton(onClick = {
                     confirmReboot = false
                     onReboot()
-                }) { Text("Перезавантажити") }
+                }) { Text(stringResource(R.string.settings_reboot_confirm)) }
             },
             dismissButton = {
-                TextButton(onClick = { confirmReboot = false }) { Text("Скасувати") }
+                TextButton(onClick = { confirmReboot = false }) { Text(stringResource(R.string.action_cancel)) }
             },
         )
     }

@@ -1,5 +1,7 @@
 package com.resh.hypermtz.data.root
 
+import android.content.Context
+import com.resh.hypermtz.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
@@ -42,12 +44,13 @@ object BackupManager {
             .drop(maxAutoBackups)
     }
 
-    suspend fun ensureBaselineBackup(onLog: ((String) -> Unit)? = null): Result<Unit> =
+    suspend fun ensureBaselineBackup(context: Context, onLog: ((String) -> Unit)? = null): Result<Unit> =
         withContext(Dispatchers.IO) {
             val check = RootShell.execBlocking("[ -f $BACKUP_DIR/$BASELINE_ID.tar ]")
             if (check.isSuccess) return@withContext Result.success(Unit)
             createBackup(
-                label = "Початковий стан HyperOS",
+                context = context,
+                label = context.getString(R.string.backup_baseline_label),
                 isAuto = false,
                 isBaseline = true,
                 onLog = onLog,
@@ -55,6 +58,7 @@ object BackupManager {
         }
 
     suspend fun createBackup(
+        context: Context,
         label: String,
         isAuto: Boolean,
         isBaseline: Boolean = false,
@@ -73,7 +77,7 @@ object BackupManager {
             val tarPath = "$BACKUP_DIR/$id.tar"
             val metaPath = "$BACKUP_DIR/$id.json"
 
-            onLog?.invoke("Створення бекапу «$label»...")
+            onLog?.invoke(context.getString(R.string.backup_log_creating, label))
             val cmd = buildString {
                 append("set -e; ")
                 append("mkdir -p $BACKUP_DIR && chmod 700 $BACKUP_DIR; ")
@@ -83,7 +87,9 @@ object BackupManager {
             }
             val tarRes = RootShell.execBlocking(cmd, timeoutSec = 60)
             if (!tarRes.isSuccess) {
-                throw IllegalStateException("Помилка tar: ${tarRes.stderr.ifBlank { tarRes.stdout }}")
+                throw IllegalStateException(
+                    context.getString(R.string.backup_err_tar, tarRes.stderr.ifBlank { tarRes.stdout })
+                )
             }
 
             val sizeBytes = tarRes.stdout.lines().lastOrNull()?.trim()?.toLongOrNull() ?: 0L
@@ -109,14 +115,14 @@ object BackupManager {
                 "set -e; printf '%s' ${RootShell.shellQuote(json)} > ${RootShell.shellQuote(metaPath)} && chmod 600 ${RootShell.shellQuote(metaPath)}"
             )
             if (!metaRes.isSuccess) {
-                throw IllegalStateException("Не вдалося зберегти метадані бекапу: ${metaRes.stderr}")
+                throw IllegalStateException(context.getString(R.string.backup_err_meta, metaRes.stderr))
             }
 
             if (isAuto && !isBaseline) {
-                pruneExcessAutoBackups()
+                pruneExcessAutoBackups(context)
             }
 
-            onLog?.invoke("Бекап збережено (${formatBytes(sizeBytes)}).")
+            onLog?.invoke(context.getString(R.string.backup_log_saved, formatBytes(sizeBytes)))
             snapshot
         }
     }
@@ -132,33 +138,36 @@ object BackupManager {
             .sortedWith(compareByDescending<BackupSnapshot> { it.isBaseline }.thenByDescending { it.timestampMs })
     }
 
-    suspend fun deleteBackup(id: String): Result<Unit> = withContext(Dispatchers.IO) {
+    suspend fun deleteBackup(context: Context, id: String): Result<Unit> = withContext(Dispatchers.IO) {
         runCatching {
-            require(SAFE_ID.matches(id)) { "Некоректний ID бекапу: $id" }
+            require(SAFE_ID.matches(id)) { context.getString(R.string.backup_err_invalid_id, id) }
             val tarPath = RootShell.shellQuote("$BACKUP_DIR/$id.tar")
             val metaPath = RootShell.shellQuote("$BACKUP_DIR/$id.json")
             val res = RootShell.execBlocking("rm -f $tarPath $metaPath")
-            if (!res.isSuccess) throw IllegalStateException(res.stderr.ifBlank { "Не вдалося видалити бекап" })
+            if (!res.isSuccess) {
+                throw IllegalStateException(res.stderr.ifBlank { context.getString(R.string.backup_err_delete) })
+            }
         }
     }
 
     suspend fun restoreBackup(
+        context: Context,
         id: String,
         apkPath: String,
         onLog: (String) -> Unit,
     ): Result<Unit> = withContext(Dispatchers.IO) {
         runCatching {
-            require(SAFE_ID.matches(id)) { "Некоректний ID бекапу: $id" }
+            require(SAFE_ID.matches(id)) { context.getString(R.string.backup_err_invalid_id, id) }
             val tarPath = "$BACKUP_DIR/$id.tar"
             val qTar = RootShell.shellQuote(tarPath)
 
-            onLog("Перевірка цілісності архіву...")
+            onLog(context.getString(R.string.backup_log_verifying))
             val verify = RootShell.execBlocking("tar -tf $qTar >/dev/null", timeoutSec = 30)
             if (!verify.isSuccess) {
-                throw IllegalStateException("Бекап пошкоджено або не знайдено: ${verify.stderr}")
+                throw IllegalStateException(context.getString(R.string.backup_err_corrupt, verify.stderr))
             }
 
-            onLog("Відновлення /data/system/theme/...")
+            onLog(context.getString(R.string.backup_log_restoring))
             val restoreCmd = buildString {
                 append("set -e; ")
                 append("mkdir -p $THEME_DIR; ")
@@ -170,24 +179,31 @@ object BackupManager {
             }
             val restoreRes = RootShell.execBlocking(restoreCmd, timeoutSec = 60, onLine = onLog)
             if (!restoreRes.isSuccess) {
-                throw IllegalStateException("Помилка відновлення: ${restoreRes.stderr.ifBlank { restoreRes.stdout }}")
+                throw IllegalStateException(
+                    context.getString(R.string.backup_err_restore, restoreRes.stderr.ifBlank { restoreRes.stdout })
+                )
             }
 
-            onLog("Оновлення ресурсів HyperOS...")
-            RootThemeEngine.triggerLiveReload(apkPath, emptyList(), onLog)
-            onLog("Відкат успішно завершено.")
+            onLog(context.getString(R.string.backup_log_reloading))
+            RootThemeEngine.triggerLiveReload(context, apkPath, emptyList(), onLog)
+            onLog(context.getString(R.string.backup_log_restored))
         }
     }
 
     suspend fun resetToDefault(
+        context: Context,
         apkPath: String,
         onLog: (String) -> Unit,
     ): Result<Unit> = withContext(Dispatchers.IO) {
         runCatching {
-            createBackup(label = "Перед скиданням на стандартну тему", isAuto = true, onLog = onLog)
-                .getOrThrow()
+            createBackup(
+                context = context,
+                label = context.getString(R.string.backup_reset_auto_label),
+                isAuto = true,
+                onLog = onLog,
+            ).getOrThrow()
 
-            onLog("Очищення користувацьких модулів теми...")
+            onLog(context.getString(R.string.backup_log_clearing))
             val cmd = buildString {
                 append("set -e; ")
                 append("mkdir -p $THEME_DIR; ")
@@ -206,12 +222,14 @@ object BackupManager {
             }
             val res = RootShell.execBlocking(cmd, timeoutSec = 45, onLine = onLog)
             if (!res.isSuccess) {
-                throw IllegalStateException("Помилка скидання: ${res.stderr.ifBlank { res.stdout }}")
+                throw IllegalStateException(
+                    context.getString(R.string.backup_err_reset, res.stderr.ifBlank { res.stdout })
+                )
             }
 
-            onLog("Оновлення ресурсів HyperOS...")
-            RootThemeEngine.triggerLiveReload(apkPath, emptyList(), onLog)
-            onLog("Стандартну тему відновлено. Для повного оновлення бут-анімації перезавантажте пристрій.")
+            onLog(context.getString(R.string.backup_log_reloading))
+            RootThemeEngine.triggerLiveReload(context, apkPath, emptyList(), onLog)
+            onLog(context.getString(R.string.backup_log_reset_done))
         }
     }
 
@@ -226,10 +244,10 @@ object BackupManager {
         }
     }
 
-    private suspend fun pruneExcessAutoBackups() {
+    private suspend fun pruneExcessAutoBackups(context: Context) {
         val toDelete = selectBackupsToPrune(listBackups())
         for (snap in toDelete) {
-            deleteBackup(snap.id)
+            deleteBackup(context, snap.id)
         }
     }
 
@@ -252,9 +270,9 @@ object BackupManager {
 
     fun formatBytes(bytes: Long): String {
         return when {
-            bytes >= 1024L * 1024L -> String.format(Locale.US, "%.1f МБ", bytes / (1024.0 * 1024.0))
-            bytes >= 1024L -> String.format(Locale.US, "%.0f КБ", bytes / 1024.0)
-            else -> "$bytes Б"
+            bytes >= 1024L * 1024L -> String.format(Locale.US, "%.1f MB", bytes / (1024.0 * 1024.0))
+            bytes >= 1024L -> String.format(Locale.US, "%.0f KB", bytes / 1024.0)
+            else -> "$bytes B"
         }
     }
 }

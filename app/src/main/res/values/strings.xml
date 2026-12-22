@@ -2,4 +2,201 @@
 <resources>
     <string name="app_name">HyperMTZ</string>
     <string name="xposed_description">Silent DRM guard for HyperMTZ themes on HyperOS (android + ThemeManager only, zero notifications).</string>
+
+    <!-- Bottom navigation -->
+    <string name="nav_themes">Themes</string>
+    <string name="nav_backups">Backups</string>
+    <string name="nav_system">System</string>
+
+    <!-- Common -->
+    <string name="action_cancel">Cancel</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_restore">Restore</string>
+    <string name="action_enable">Enable</string>
+    <string name="action_refresh">Refresh</string>
+    <string name="action_back">Back</string>
+    <string name="status_unknown">Unknown</string>
+    <string name="status_no_root">No root</string>
+    <string name="unknown_theme">Unknown theme</string>
+
+    <!-- Themes screen -->
+    <string name="themes_open_mtz">Open .mtz</string>
+    <string name="themes_empty_title">No themes yet</string>
+    <string name="themes_empty_hint">Place .mtz files in /sdcard/MIUI/theme/ or tap “Open .mtz”.</string>
+    <string name="themes_parse_errors">Could not read some files:</string>
+    <string name="themes_root_active">Root active</string>
+    <string name="themes_root_missing">No root access</string>
+    <string name="themes_vector_ok">Vector Guard OK</string>
+    <string name="themes_vector_disabled">Vector disabled</string>
+    <string name="themes_active_label">Active theme: %1$s</string>
+    <string name="themes_vector_hint">Enable the silent DRM guard so HyperOS does not revert themes.</string>
+    <string name="themes_chip_active">Active</string>
+    <string name="themes_card_meta">%1$s · %2$d comp.</string>
+
+    <!-- Theme detail screen -->
+    <string name="detail_applying">Applying…</string>
+    <string name="detail_apply_count">Apply (%1$d)</string>
+    <string name="detail_preview_cd">Preview %1$d</string>
+    <string name="detail_components">Components</string>
+    <string name="detail_select_all">Select all</string>
+    <string name="detail_deselect_all">Deselect all</string>
+    <string name="detail_show_log">Show log (%1$d)</string>
+    <string name="detail_hide_log">Hide log</string>
+    <string name="compat_warning_missing_ui_version">uiVersion is missing in description.xml — review components before applying.</string>
+    <string name="compat_warning_old_ui_version">This theme targets an older MIUI/HyperOS version (uiVersion %1$d; HyperOS 3.0 uses uiVersion 17). Some SystemUI elements may differ.</string>
+
+    <!-- Theme components -->
+    <string name="component_icons_name">Icons</string>
+    <string name="component_icons_desc">App icons and dynamic masks</string>
+    <string name="component_statusbar_name">Status bar &amp; Shade</string>
+    <string name="component_statusbar_desc">Quick settings, battery, signal, SystemUI plugin</string>
+    <string name="component_lockscreen_name">Lock screen</string>
+    <string name="component_lockscreen_desc">Lockscreen layout and clock widgets</string>
+    <string name="component_fonts_name">Fonts</string>
+    <string name="component_fonts_desc">System TTF/OTF fonts with HyperOS symlinks</string>
+    <string name="component_wallpaper_name">Wallpapers</string>
+    <string name="component_wallpaper_desc">Home screen, lock screen, and miwallpaper</string>
+    <string name="component_bootanimation_name">Boot animation</string>
+    <string name="component_bootanimation_desc">Startup animation (requires reboot)</string>
+    <string name="component_aod_name">Always-On Display</string>
+    <string name="component_aod_desc">AOD styling and resources</string>
+    <string name="component_launcher_name">Home screen</string>
+    <string name="component_launcher_desc">MIUI/POCO launcher (com.miui.home)</string>
+    <string name="component_system_apps_name">System UI &amp; Apps</string>
+    <string name="component_system_apps_desc">Settings, dialer, messages, and framework overlays</string>
+
+    <!-- Backups screen -->
+    <string name="backups_create">Create</string>
+    <string name="backups_reset_stock">Reset to default HyperOS theme</string>
+    <string name="backups_empty">Backups will appear automatically before your first theme apply, or when you tap “Create”.</string>
+    <string name="backups_type_baseline">Baseline</string>
+    <string name="backups_type_auto">Auto</string>
+    <string name="backups_type_manual">Manual</string>
+    <string name="backups_dialog_restore_title">Restore backup?</string>
+    <string name="backups_dialog_restore_text">Current theme files will be replaced with “%1$s”.</string>
+    <string name="backups_dialog_delete_title">Delete backup?</string>
+    <string name="backups_dialog_delete_text">“%1$s” will be permanently deleted.</string>
+    <string name="backups_dialog_reset_title">Reset theme?</string>
+    <string name="backups_dialog_reset_text">An auto-backup will be created first. Custom theme modules will be removed.</string>
+    <string name="backups_dialog_reset_confirm">Reset</string>
+
+    <!-- Settings screen -->
+    <string name="settings_device">Device</string>
+    <string name="settings_model">Model</string>
+    <string name="settings_firmware">Firmware</string>
+    <string name="settings_android">Android</string>
+    <string name="settings_root">Root (Magisk)</string>
+    <string name="settings_root_active">Active</string>
+    <string name="settings_root_missing">Unavailable</string>
+    <string name="settings_selinux">Theme SELinux</string>
+    <string name="settings_backups_count">Backups</string>
+    <string name="settings_vector_title">Vector Guard</string>
+    <string name="settings_vector_version">Version</string>
+    <string name="settings_vector_module">Module</string>
+    <string name="settings_vector_enabled">Enabled</string>
+    <string name="settings_vector_disabled">Disabled</string>
+    <string name="settings_vector_scope">Scope</string>
+    <string name="settings_vector_missing_scope">Missing: %1$s</string>
+    <string name="settings_vector_enable_btn">Enable Vector guard</string>
+    <string name="settings_vector_not_found">Vector (LSPosed) was not detected. Themes will still apply, but HyperOS may revert them after 24 hours.</string>
+    <string name="settings_actions">Actions</string>
+    <string name="settings_reload_resources">Reload theme resources</string>
+    <string name="settings_clear_cache">Clear preview cache</string>
+    <string name="settings_reboot">Reboot device</string>
+    <string name="settings_reboot_dialog_title">Reboot device?</string>
+    <string name="settings_reboot_dialog_text">Required once after enabling Vector guard or changing the boot animation.</string>
+    <string name="settings_reboot_confirm">Reboot</string>
+
+    <!-- ViewModel notices & errors -->
+    <string name="vm_import_error">Failed to import .mtz</string>
+    <string name="vm_preparing">Preparing…</string>
+    <string name="vm_apply_success_boot">Theme applied. Boot animation will take effect after reboot.</string>
+    <string name="vm_apply_success">Theme “%1$s” applied!</string>
+    <string name="vm_apply_error">Failed to apply theme</string>
+    <string name="vm_log_error_prefix">ERROR: %1$s</string>
+    <string name="vm_manual_backup_label">Manual backup</string>
+    <string name="vm_backup_created">Backup created.</string>
+    <string name="vm_backup_create_error">Failed to create backup</string>
+    <string name="vm_backup_restored">Restored: %1$s</string>
+    <string name="vm_backup_restore_error">Failed to restore backup</string>
+    <string name="vm_backup_deleted">Backup deleted.</string>
+    <string name="vm_backup_delete_error">Failed to delete backup</string>
+    <string name="vm_reset_success">Stock HyperOS theme restored.</string>
+    <string name="vm_reset_error">Failed to reset theme</string>
+    <string name="vm_vector_enabled_msg">Vector guard enabled. Reboot once to activate it.</string>
+    <string name="vm_vector_error">Failed to configure Vector</string>
+    <string name="vm_reload_sent">Reload request sent.</string>
+    <string name="vm_cache_cleared">Cache cleared (%1$s).</string>
+
+    <!-- RootThemeEngine -->
+    <string name="engine_err_no_components">Select at least one component to apply.</string>
+    <string name="engine_err_no_root">No root access (Magisk). Please grant superuser permission.</string>
+    <string name="engine_step_backup">Backing up</string>
+    <string name="engine_log_check_baseline">Checking baseline backup…</string>
+    <string name="engine_backup_before_theme">Before “%1$s”</string>
+    <string name="engine_step_extract">Extracting &amp; validating</string>
+    <string name="engine_log_extracting">Extracting selected components (%1$d)…</string>
+    <string name="engine_err_unsafe_path">Unsafe path in theme: %1$s</string>
+    <string name="engine_err_stage_escape">Path escaped staging directory: %1$s</string>
+    <string name="engine_err_empty_file">Empty file in theme: %1$s</string>
+    <string name="engine_err_corrupt_zip">Corrupt module (not a ZIP): %1$s</string>
+    <string name="engine_err_no_files">No files found for the selected components.</string>
+    <string name="engine_log_validated">Validated files: %1$d</string>
+    <string name="engine_err_staging">Staging failed: %1$s</string>
+    <string name="engine_step_install">Installing components</string>
+    <string name="engine_log_updating">Updating /data/system/theme/…</string>
+    <string name="engine_err_copy">Copy failed: %1$s</string>
+    <string name="engine_step_fonts">Configuring fonts</string>
+    <string name="engine_log_font_symlinks">Generating HyperOS font symlinks…</string>
+    <string name="engine_err_font_symlinks">Font symlink error: %1$s</string>
+    <string name="engine_log_primary_font">Primary font: %1$s</string>
+    <string name="engine_log_skipped">Skipped (component not selected)</string>
+    <string name="engine_step_wallpapers">Applying wallpapers</string>
+    <string name="engine_log_wallpapers">Setting system wallpapers…</string>
+    <string name="engine_log_home_wallpaper">Home screen wallpaper updated.</string>
+    <string name="engine_log_lock_wallpaper">Lock screen wallpaper updated.</string>
+    <string name="engine_log_lock_wallpaper_maml">Lock wallpaper staged for MAML lockscreen (FLAG_LOCK skipped).</string>
+    <string name="engine_step_finalize">Finalizing &amp; reloading</string>
+    <string name="engine_log_permissions">Applying permissions and SELinux context…</string>
+    <string name="engine_err_permissions">Permissions/SELinux error: %1$s</string>
+    <string name="engine_log_maml_start">Activating MAML lock screen…</string>
+    <string name="engine_log_maml_error">MAML bridge: %1$s</string>
+    <string name="engine_log_live_reload">Reloading system UI resources…</string>
+    <string name="engine_step_done">Done</string>
+    <string name="engine_log_done_boot">Boot animation will apply after next reboot.</string>
+    <string name="engine_log_done">Theme “%1$s” applied successfully!</string>
+    <string name="engine_log_reload_ok">Resources reloaded (%1$s).</string>
+    <string name="engine_log_reload_warn">Live-reload warning: %1$s</string>
+
+    <!-- BackupManager -->
+    <string name="backup_baseline_label">Initial HyperOS state</string>
+    <string name="backup_reset_auto_label">Before resetting to stock theme</string>
+    <string name="backup_log_creating">Creating backup “%1$s”…</string>
+    <string name="backup_err_tar">tar failed: %1$s</string>
+    <string name="backup_err_meta">Failed to save backup metadata: %1$s</string>
+    <string name="backup_log_saved">Backup saved (%1$s).</string>
+    <string name="backup_err_invalid_id">Invalid backup ID: %1$s</string>
+    <string name="backup_err_delete">Failed to delete backup</string>
+    <string name="backup_log_verifying">Verifying archive integrity…</string>
+    <string name="backup_err_corrupt">Backup is corrupt or missing: %1$s</string>
+    <string name="backup_log_restoring">Restoring /data/system/theme/…</string>
+    <string name="backup_err_restore">Restore failed: %1$s</string>
+    <string name="backup_log_reloading">Reloading HyperOS resources…</string>
+    <string name="backup_log_restored">Rollback complete.</string>
+    <string name="backup_log_clearing">Removing custom theme modules…</string>
+    <string name="backup_err_reset">Reset failed: %1$s</string>
+    <string name="backup_log_reset_done">Stock theme restored. Reboot if you had a custom boot animation.</string>
+
+    <!-- VectorGuardManager -->
+    <string name="vector_err_enable">Failed to enable module in Vector: %1$s</string>
+    <string name="vector_err_scope">Failed to configure Vector scope: %1$s</string>
+
+    <!-- MtzLibraryRepository -->
+    <string name="repo_err_open">Could not open selected file.</string>
+    <string name="repo_err_access">No read access to file: %1$s</string>
+
+    <!-- MiuiLockscreenBridge -->
+    <string name="maml_err_bind">Could not bind to MiuiWallPaperControllerService</string>
+    <string name="maml_err_write">Failed to write MAML wallpaper: %1$s</string>
+    <string name="maml_log_activated">MAML lockscreen activated (targets=%1$d, removed=%2$d).</string>
 </resources>

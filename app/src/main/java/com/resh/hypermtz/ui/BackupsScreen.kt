@@ -35,8 +35,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.resh.hypermtz.R
 import com.resh.hypermtz.data.root.BackupManager
 import com.resh.hypermtz.data.root.BackupSnapshot
 import java.text.SimpleDateFormat
@@ -60,13 +62,13 @@ fun BackupsScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(title = { Text("Бекапи", fontWeight = FontWeight.SemiBold) })
+            TopAppBar(title = { Text(stringResource(R.string.nav_backups), fontWeight = FontWeight.SemiBold) })
         },
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = onCreateBackup,
                 icon = { Icon(Icons.Outlined.Add, contentDescription = null) },
-                text = { Text("Створити") },
+                text = { Text(stringResource(R.string.backups_create)) },
             )
         },
     ) { padding ->
@@ -83,7 +85,7 @@ fun BackupsScreen(
                     enabled = !state.isBusy && state.systemHealth?.hasRoot == true,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    Text("Скинути на стандартну тему HyperOS")
+                    Text(stringResource(R.string.backups_reset_stock))
                 }
             }
 
@@ -91,7 +93,7 @@ fun BackupsScreen(
                 item {
                     Card(modifier = Modifier.fillMaxWidth()) {
                         Text(
-                            "Бекапи з’являться автоматично перед першим застосуванням теми або після натискання «Створити».",
+                            stringResource(R.string.backups_empty),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(16.dp),
@@ -117,11 +119,13 @@ fun BackupsScreen(
                                     onClick = {},
                                     label = {
                                         Text(
-                                            when {
-                                                snap.isBaseline -> "Базовий"
-                                                snap.isAuto -> "Авто"
-                                                else -> "Ручний"
-                                            }
+                                            stringResource(
+                                                when {
+                                                    snap.isBaseline -> R.string.backups_type_baseline
+                                                    snap.isAuto -> R.string.backups_type_auto
+                                                    else -> R.string.backups_type_manual
+                                                }
+                                            )
                                         )
                                     },
                                 )
@@ -141,14 +145,14 @@ fun BackupsScreen(
                                     onClick = { pendingDelete = snap },
                                     enabled = !state.isBusy,
                                 ) {
-                                    Icon(Icons.Outlined.DeleteOutline, contentDescription = "Видалити")
+                                    Icon(Icons.Outlined.DeleteOutline, contentDescription = stringResource(R.string.action_delete))
                                 }
                                 TextButton(
                                     onClick = { pendingRestore = snap },
                                     enabled = !state.isBusy,
                                 ) {
                                     Icon(Icons.Outlined.Restore, contentDescription = null)
-                                    Text(" Відновити")
+                                    Text(" " + stringResource(R.string.action_restore))
                                 }
                             }
                         }
@@ -161,16 +165,16 @@ fun BackupsScreen(
     pendingRestore?.let { snap ->
         AlertDialog(
             onDismissRequest = { pendingRestore = null },
-            title = { Text("Відновити бекап?") },
-            text = { Text("Поточні файли теми буде замінено на «${snap.label}».") },
+            title = { Text(stringResource(R.string.backups_dialog_restore_title)) },
+            text = { Text(stringResource(R.string.backups_dialog_restore_text, snap.label)) },
             confirmButton = {
                 TextButton(onClick = {
                     pendingRestore = null
                     onRestoreBackup(snap)
-                }) { Text("Відновити") }
+                }) { Text(stringResource(R.string.action_restore)) }
             },
             dismissButton = {
-                TextButton(onClick = { pendingRestore = null }) { Text("Скасувати") }
+                TextButton(onClick = { pendingRestore = null }) { Text(stringResource(R.string.action_cancel)) }
             },
         )
     }
@@ -178,16 +182,16 @@ fun BackupsScreen(
     pendingDelete?.let { snap ->
         AlertDialog(
             onDismissRequest = { pendingDelete = null },
-            title = { Text("Видалити бекап?") },
-            text = { Text("«${snap.label}» буде видалено назавжди.") },
+            title = { Text(stringResource(R.string.backups_dialog_delete_title)) },
+            text = { Text(stringResource(R.string.backups_dialog_delete_text, snap.label)) },
             confirmButton = {
                 TextButton(onClick = {
                     pendingDelete = null
                     onDeleteBackup(snap)
-                }) { Text("Видалити") }
+                }) { Text(stringResource(R.string.action_delete)) }
             },
             dismissButton = {
-                TextButton(onClick = { pendingDelete = null }) { Text("Скасувати") }
+                TextButton(onClick = { pendingDelete = null }) { Text(stringResource(R.string.action_cancel)) }
             },
         )
     }
@@ -195,16 +199,16 @@ fun BackupsScreen(
     if (confirmReset) {
         AlertDialog(
             onDismissRequest = { confirmReset = false },
-            title = { Text("Скинути тему?") },
-            text = { Text("Перед очищенням буде створено автобекап. Користувацькі модулі тем буде прибрано.") },
+            title = { Text(stringResource(R.string.backups_dialog_reset_title)) },
+            text = { Text(stringResource(R.string.backups_dialog_reset_text)) },
             confirmButton = {
                 TextButton(onClick = {
                     confirmReset = false
                     onResetToDefault()
-                }) { Text("Скинути") }
+                }) { Text(stringResource(R.string.backups_dialog_reset_confirm)) }
             },
             dismissButton = {
-                TextButton(onClick = { confirmReset = false }) { Text("Скасувати") }
+                TextButton(onClick = { confirmReset = false }) { Text(stringResource(R.string.action_cancel)) }
             },
         )
     }

@@ -51,6 +51,7 @@ class MtzParserTest {
                 <title locale="zh_CN">中文主题</title>
                 <title locale="en_US">English Theme</title>
                 <title locale="uk_UA">Українська Тема</title>
+                <title locale="ru_RU">Русская Тема</title>
               </titles>
               <authors>
                 <author locale="en_US">Author EN</author>
@@ -58,9 +59,17 @@ class MtzParserTest {
             </theme>
         """.trimIndent()
 
-        val desc = MtzParser.parseDescriptionXml(xml)
-        assertEquals("Українська Тема", desc.title)
-        assertEquals("Author EN", desc.author)
+        val uk = MtzParser.parseDescriptionXml(xml, preferredLanguage = "uk")
+        assertEquals("Українська Тема", uk.title)
+        assertEquals("Author EN", uk.author)
+
+        val ru = MtzParser.parseDescriptionXml(xml, preferredLanguage = "ru")
+        assertEquals("Русская Тема", ru.title)
+        assertEquals("Author EN", ru.author)
+
+        val en = MtzParser.parseDescriptionXml(xml, preferredLanguage = "en")
+        assertEquals("English Theme", en.title)
+        assertEquals("Author EN", en.author)
     }
 
     @Test

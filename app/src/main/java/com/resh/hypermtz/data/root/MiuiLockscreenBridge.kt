@@ -7,6 +7,7 @@ import android.content.ServiceConnection
 import android.graphics.Bitmap
 import android.os.IBinder
 import android.os.Parcel
+import com.resh.hypermtz.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
@@ -60,7 +61,7 @@ object MiuiLockscreenBridge {
                         activeConnection = conn
                         val bound = appContext.bindService(intent, conn, Context.BIND_AUTO_CREATE)
                         if (!bound && cont.isActive) {
-                            cont.cancel(IllegalStateException("Не вдалося підключитися до MiuiWallPaperControllerService"))
+                            cont.cancel(IllegalStateException(appContext.getString(R.string.maml_err_bind)))
                         }
                     }
 
@@ -172,10 +173,12 @@ object MiuiLockscreenBridge {
 
             val res = RootShell.execBlocking(cmd, timeoutSec = 20)
             if (!res.isSuccess) {
-                throw IllegalStateException("Помилка запису MAML-шпалер: ${res.stderr.ifBlank { res.stdout }}")
+                throw IllegalStateException(
+                    context.getString(R.string.maml_err_write, res.stderr.ifBlank { res.stdout })
+                )
             }
 
-            return "MAML lockscreen активовано (targets=${targetPaths.size}, removed=${needDeletePaths.size})."
+            return context.getString(R.string.maml_log_activated, targetPaths.size, needDeletePaths.size)
         } finally {
             if (tempFallbackFile.exists()) tempFallbackFile.delete()
         }

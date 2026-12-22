@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.Uri
 import android.os.Process
 import android.provider.OpenableColumns
+import com.resh.hypermtz.R
 import com.resh.hypermtz.data.root.RootShell
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -67,7 +68,7 @@ class MtzLibraryRepository(private val context: Context) {
                 try {
                     context.contentResolver.openInputStream(uri)?.use { input ->
                         tempTarget.outputStream().use { output -> input.copyTo(output) }
-                    } ?: throw InvalidMtzException("Не вдалося відкрити вибраний файл.")
+                    } ?: throw InvalidMtzException(context.getString(R.string.repo_err_open))
 
                     val parsed = MtzParser.parseMtzFile(tempTarget, previewCacheRoot)
                     if (targetCache.exists()) targetCache.delete()
@@ -114,7 +115,7 @@ class MtzLibraryRepository(private val context: Context) {
         )
         if (!res.isSuccess || !tmpFile.exists()) {
             tmpFile.delete()
-            throw InvalidMtzException("Немає доступу до файлу: ${file.name}")
+            throw InvalidMtzException(context.getString(R.string.repo_err_access, file.name))
         }
         try {
             block(tmpFile)

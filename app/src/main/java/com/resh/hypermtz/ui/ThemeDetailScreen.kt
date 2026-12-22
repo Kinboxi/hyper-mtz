@@ -45,10 +45,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
+import com.resh.hypermtz.R
 import com.resh.hypermtz.data.mtz.MtzThemeInfo
 import com.resh.hypermtz.data.mtz.ThemeComponent
 import com.resh.hypermtz.data.root.BackupManager
@@ -68,6 +70,7 @@ fun ThemeDetailScreen(
     val sortedComponents = remember(theme.availableComponents) {
         ThemeComponent.entries.filter { it in theme.availableComponents }
     }
+    val compatWarning = localizedCompatWarning(theme.uiVersion)
 
     Scaffold(
         topBar = {
@@ -75,7 +78,7 @@ fun ThemeDetailScreen(
                 title = { Text(theme.title, maxLines = 1) },
                 navigationIcon = {
                     IconButton(onClick = onBack, enabled = !state.isBusy) {
-                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Назад")
+                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.action_back))
                     }
                 },
             )
@@ -108,7 +111,11 @@ fun ThemeDetailScreen(
                         .height(50.dp),
                 ) {
                     Text(
-                        if (state.isBusy) "Застосування..." else "Застосувати (${selected.size})",
+                        if (state.isBusy) {
+                            stringResource(R.string.detail_applying)
+                        } else {
+                            stringResource(R.string.detail_apply_count, selected.size)
+                        },
                         fontWeight = FontWeight.SemiBold,
                     )
                 }
@@ -135,7 +142,7 @@ fun ThemeDetailScreen(
                         ) { page ->
                             AsyncImage(
                                 model = File(theme.previewPaths[page]),
-                                contentDescription = "Прев'ю ${page + 1}",
+                                contentDescription = stringResource(R.string.detail_preview_cd, page + 1),
                                 contentScale = ContentScale.Fit,
                                 modifier = Modifier
                                     .fillMaxSize()
@@ -183,7 +190,7 @@ fun ThemeDetailScreen(
                 }
             }
 
-            theme.compatibilityWarning?.let { warning ->
+            compatWarning?.let { warning ->
                 item {
                     Card(
                         colors = CardDefaults.cardColors(
@@ -213,7 +220,7 @@ fun ThemeDetailScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text("Компоненти", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.detail_components), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                     val allSelected = selected.size == theme.availableComponents.size
                     TextButton(
                         onClick = {
@@ -221,7 +228,7 @@ fun ThemeDetailScreen(
                         },
                         enabled = !state.isBusy,
                     ) {
-                        Text(if (allSelected) "Зняти все" else "Вибрати все")
+                        Text(stringResource(if (allSelected) R.string.detail_deselect_all else R.string.detail_select_all))
                     }
                 }
             }
@@ -250,9 +257,9 @@ fun ThemeDetailScreen(
                         )
                         Spacer(Modifier.width(8.dp))
                         Column(modifier = Modifier.weight(1f)) {
-                            Text(component.displayName, style = MaterialTheme.typography.bodyLarge)
+                            Text(stringResource(component.labelRes()), style = MaterialTheme.typography.bodyLarge)
                             Text(
-                                component.description,
+                                stringResource(component.descriptionRes()),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -265,7 +272,13 @@ fun ThemeDetailScreen(
                 item {
                     Column {
                         TextButton(onClick = { showLog = !showLog }) {
-                            Text(if (showLog) "Сховати лог" else "Показати лог (${state.operationLogs.size})")
+                            Text(
+                                if (showLog) {
+                                    stringResource(R.string.detail_hide_log)
+                                } else {
+                                    stringResource(R.string.detail_show_log, state.operationLogs.size)
+                                }
+                            )
                         }
                         if (showLog) {
                             Card(

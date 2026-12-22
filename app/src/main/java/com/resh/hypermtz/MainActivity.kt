@@ -28,6 +28,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.resh.hypermtz.ui.BackupsScreen
 import com.resh.hypermtz.ui.HyperMtzViewModel
@@ -94,19 +95,19 @@ private fun HyperMtzRoot(vm: HyperMtzViewModel = viewModel()) {
                     selected = currentTab == 0,
                     onClick = { currentTab = 0 },
                     icon = { Icon(Icons.Outlined.Palette, contentDescription = null) },
-                    label = { Text("Теми") },
+                    label = { Text(stringResource(R.string.nav_themes)) },
                 )
                 NavigationBarItem(
                     selected = currentTab == 1,
                     onClick = { currentTab = 1 },
                     icon = { Icon(Icons.Outlined.Backup, contentDescription = null) },
-                    label = { Text("Бекапи") },
+                    label = { Text(stringResource(R.string.nav_backups)) },
                 )
                 NavigationBarItem(
                     selected = currentTab == 2,
                     onClick = { currentTab = 2 },
                     icon = { Icon(Icons.Outlined.Settings, contentDescription = null) },
-                    label = { Text("Система") },
+                    label = { Text(stringResource(R.string.nav_system)) },
                 )
             }
         },

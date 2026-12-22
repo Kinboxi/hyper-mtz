@@ -82,7 +82,10 @@ object MtzParser {
      * Parses MIUI/HyperOS description.xml safely (XXE-disabled DOM parser).
      * Supports CDATA, top-level tags, and localized child tags inside <titles>/<authors>/<designers>/<descriptions>.
      */
-    fun parseDescriptionXml(xml: String): ThemeDescription {
+    fun parseDescriptionXml(
+        xml: String,
+        preferredLanguage: String = Locale.getDefault().language,
+    ): ThemeDescription {
         return try {
             val factory = DocumentBuilderFactory.newInstance().apply {
                 isNamespaceAware = false
@@ -97,15 +100,15 @@ object MtzParser {
             val root = doc.documentElement ?: return ThemeDescription()
 
             val title = directChildText(root, "title")
-                ?: localizedFallback(root, "titles", "title")
+                ?: localizedFallback(root, "titles", "title", preferredLanguage)
             val author = directChildText(root, "author")
-                ?: localizedFallback(root, "authors", "author")
+                ?: localizedFallback(root, "authors", "author", preferredLanguage)
             val designer = directChildText(root, "designer")
-                ?: localizedFallback(root, "designers", "designer")
+                ?: localizedFallback(root, "designers", "designer", preferredLanguage)
             val version = directChildText(root, "version")
             val uiVersion = directChildText(root, "uiVersion")?.trim()?.toIntOrNull()
             val description = directChildText(root, "description")
-                ?: localizedFallback(root, "descriptions", "description")
+                ?: localizedFallback(root, "descriptions", "description", preferredLanguage)
 
             ThemeDescription(
                 title = title?.trim()?.takeIf { it.isNotEmpty() },
@@ -147,8 +150,8 @@ object MtzParser {
 
     fun buildCompatibilityWarning(uiVersion: Int?): String? {
         return when {
-            uiVersion == null -> "У description.xml не вказано uiVersion — перевірте компоненти перед застосуванням."
-            uiVersion < 15 -> "Тема створена для старішої версії MIUI/HyperOS (uiVersion $uiVersion; HyperOS 3.0 використовує uiVersion 17). Деякі елементи SystemUI можуть відрізнятися."
+            uiVersion == null -> "uiVersion is missing in description.xml — review components before applying."
+            uiVersion < 15 -> "This theme targets an older MIUI/HyperOS version (uiVersion $uiVersion; HyperOS 3.0 uses uiVersion 17). Some SystemUI elements may differ."
             else -> null
         }
     }
@@ -163,10 +166,10 @@ object MtzParser {
         fallbackFileName: String = file.name,
     ): MtzThemeInfo {
         if (!file.exists() || !file.isFile) {
-            throw InvalidMtzException("Файл не знайдено: $fallbackFileName")
+            throw InvalidMtzException("File not found: $fallbackFileName")
         }
         if (!hasZipMagic(file)) {
-            throw InvalidMtzException("Файл «$fallbackFileName» не є коректним ZIP/MTZ архівом.")
+            throw InvalidMtzException("File “$fallbackFileName” is not a valid ZIP/MTZ archive.")
         }
 
         val sha256 = computeSha256(file)
@@ -182,7 +185,7 @@ object MtzParser {
                     val entry = entries.nextElement()
                     val name = entry.name
                     if (!validateEntryPath(name)) {
-                        throw InvalidMtzException("Небезпечний шлях усередині архіву: $name")
+                        throw InvalidMtzException("Unsafe path inside archive: $name")
                     }
                     if (entry.isDirectory) continue
 
@@ -203,7 +206,7 @@ object MtzParser {
                 }
 
                 if (componentEntries.isEmpty()) {
-                    throw InvalidMtzException("В архіві «${file.name}» не знайдено жодного компонента теми.")
+                    throw InvalidMtzException("No theme components found in “${file.name}”.")
                 }
 
                 val sortedPreviews = previewEntries.sortedWith(previewComparator)
@@ -215,7 +218,7 @@ object MtzParser {
                     filePath = file.absolutePath,
                     displayFileName = fallbackFileName,
                     title = desc.title ?: fallbackTitle,
-                    author = desc.author ?: desc.designer ?: "Невідомий автор",
+                    author = desc.author ?: desc.designer ?: "Unknown author",
                     designer = desc.designer ?: desc.author ?: "",
                     version = desc.version ?: "—",
                     uiVersion = desc.uiVersion,
@@ -232,7 +235,7 @@ object MtzParser {
         } catch (e: InvalidMtzException) {
             throw e
         } catch (t: Throwable) {
-            throw InvalidMtzException("Не вдалося прочитати «${file.name}»: ${t.message}", t)
+            throw InvalidMtzException("Failed to read “${file.name}”: ${t.message}", t)
         }
     }
 
@@ -302,7 +305,13 @@ object MtzParser {
         return null
     }
 
-    private fun localizedFallback(root: Element, containerTag: String, itemTag: String): String? {
+    private fun localizedFallback(
+        root: Element,
+        containerTag: String,
+        itemTag: String,
+        preferredLanguage: String,
+    ): String? {
+        val pref = preferredLanguage.lowercase(Locale.ROOT)
         val children = root.childNodes
         for (i in 0 until children.length) {
             val container = children.item(i)
@@ -316,9 +325,11 @@ object MtzParser {
                         val el = item as Element
                         val text = el.textContent?.trim()?.takeIf { it.isNotEmpty() } ?: continue
                         if (firstValue == null) firstValue = text
-                        val locale = el.getAttribute("locale")
-                        if (locale.equals("uk_UA", ignoreCase = true)) return text
-                        if (locale.startsWith("en", ignoreCase = true) && enValue == null) {
+                        val locale = el.getAttribute("locale").lowercase(Locale.ROOT)
+                        if (pref.isNotEmpty() && (locale == pref || locale.startsWith("${pref}_") || locale.startsWith("${pref}-"))) {
+                            return text
+                        }
+                        if (locale.startsWith("en") && enValue == null) {
                             enValue = text
                         }
                     }

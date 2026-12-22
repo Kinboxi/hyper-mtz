@@ -4,6 +4,7 @@ import android.app.WallpaperManager
 import android.content.Context
 import android.graphics.BitmapFactory
 import android.os.Build
+import com.resh.hypermtz.R
 import com.resh.hypermtz.data.mtz.ActiveThemeMarker
 import com.resh.hypermtz.data.mtz.MtzLibraryRepository
 import com.resh.hypermtz.data.mtz.MtzParser
@@ -53,23 +54,26 @@ class RootThemeEngine(
         }
 
         runCatching {
-            require(selectedComponents.isNotEmpty()) { "Оберіть хоча б один компонент для застосування." }
+            require(selectedComponents.isNotEmpty()) { context.getString(R.string.engine_err_no_components) }
 
             if (!RootShell.hasRoot()) {
-                throw IllegalStateException("Немає root-доступу (Magisk). Надайте права суперкористувача.")
+                throw IllegalStateException(context.getString(R.string.engine_err_no_root))
             }
 
             // Step 1: Safety backups
-            report(1, "Резервне копіювання", "Перевірка базового бекапу...")
-            BackupManager.ensureBaselineBackup { report(1, "Резервне копіювання", it) }.getOrThrow()
+            val stepBackup = context.getString(R.string.engine_step_backup)
+            report(1, stepBackup, context.getString(R.string.engine_log_check_baseline))
+            BackupManager.ensureBaselineBackup(context) { report(1, stepBackup, it) }.getOrThrow()
             BackupManager.createBackup(
-                label = "Перед «${theme.title}»",
+                context = context,
+                label = context.getString(R.string.engine_backup_before_theme, theme.title),
                 isAuto = true,
-                onLog = { report(1, "Резервне копіювання", it) },
+                onLog = { report(1, stepBackup, it) },
             ).getOrThrow()
 
             // Step 2: Extract & validate only selected entries
-            report(2, "Розпакування та перевірка", "Витягування обраних компонентів (${selectedComponents.size})...")
+            val stepExtract = context.getString(R.string.engine_step_extract)
+            report(2, stepExtract, context.getString(R.string.engine_log_extracting, selectedComponents.size))
             val stagedEntries = mutableListOf<String>()
             val fontFileNames = mutableListOf<String>()
             val extractedWallpapers = mutableMapOf<String, File>()
@@ -93,14 +97,14 @@ class RootThemeEngine(
                         val canonicalBase = appStageDir.canonicalFile.toPath()
                         for (entryName in allowedEntries.sorted()) {
                             if (!MtzParser.validateEntryPath(entryName)) {
-                                throw IllegalStateException("Небезпечний шлях у темі: $entryName")
+                                throw IllegalStateException(context.getString(R.string.engine_err_unsafe_path, entryName))
                             }
                             val entry = zip.getEntry(entryName) ?: continue
                             if (entry.isDirectory) continue
 
                             val outFile = File(appStageDir, entryName).canonicalFile
                             if (!outFile.toPath().startsWith(canonicalBase)) {
-                                throw IllegalStateException("Вихід за межі staging-папки: $entryName")
+                                throw IllegalStateException(context.getString(R.string.engine_err_stage_escape, entryName))
                             }
                             outFile.parentFile?.mkdirs()
                             zip.getInputStream(entry).use { input ->
@@ -108,10 +112,10 @@ class RootThemeEngine(
                             }
 
                             if (outFile.length() == 0L) {
-                                throw IllegalStateException("Порожній файл у темі: $entryName")
+                                throw IllegalStateException(context.getString(R.string.engine_err_empty_file, entryName))
                             }
                             if (shouldBeNestedZip(entryName) && !hasZipMagic(outFile)) {
-                                throw IllegalStateException("Пошкоджений модуль (не ZIP): $entryName")
+                                throw IllegalStateException(context.getString(R.string.engine_err_corrupt_zip, entryName))
                             }
 
                             stagedEntries.add(entryName)
@@ -126,10 +130,10 @@ class RootThemeEngine(
                 }
 
                 if (stagedEntries.isEmpty()) {
-                    throw IllegalStateException("Жодного файлу для обраних компонентів не знайдено.")
+                    throw IllegalStateException(context.getString(R.string.engine_err_no_files))
                 }
 
-                report(2, "Розпакування та перевірка", "Перевірено файлів: ${stagedEntries.size}")
+                report(2, stepExtract, context.getString(R.string.engine_log_validated, stagedEntries.size))
 
                 // Copy app stage to root staging directory
                 val copyStageCmd = buildString {
@@ -140,34 +144,40 @@ class RootThemeEngine(
                 }
                 val stageRes = RootShell.execBlocking(copyStageCmd, timeoutSec = 60)
                 if (!stageRes.isSuccess) {
-                    throw IllegalStateException("Помилка staging: ${stageRes.stderr.ifBlank { stageRes.stdout }}")
+                    throw IllegalStateException(
+                        context.getString(R.string.engine_err_staging, stageRes.stderr.ifBlank { stageRes.stdout })
+                    )
                 }
 
                 // Step 3: Replace only selected component categories in /data/system/theme/
-                report(3, "Встановлення компонентів", "Оновлення /data/system/theme/...")
+                val stepInstall = context.getString(R.string.engine_step_install)
+                report(3, stepInstall, context.getString(R.string.engine_log_updating))
                 val installCmd = buildInstallCommand(selectedComponents, stagedEntries)
                 val installRes = RootShell.execBlocking(
                     installCmd,
                     timeoutSec = 60,
-                    onLine = { report(3, "Встановлення компонентів", it) },
+                    onLine = { report(3, stepInstall, it) },
                 )
                 if (!installRes.isSuccess) {
-                    throw IllegalStateException("Помилка копіювання: ${installRes.stderr.ifBlank { installRes.stdout }}")
+                    throw IllegalStateException(
+                        context.getString(R.string.engine_err_copy, installRes.stderr.ifBlank { installRes.stdout })
+                    )
                 }
 
                 // Step 4: Font symlinks if FONTS selected
+                val stepFonts = context.getString(R.string.engine_step_fonts)
                 if (ThemeComponent.FONTS in selectedComponents && fontFileNames.isNotEmpty()) {
-                    report(4, "Налаштування шрифтів", "Генерація симлінків HyperOS...")
+                    report(4, stepFonts, context.getString(R.string.engine_log_font_symlinks))
                     val primaryFont = fontFileNames.firstOrNull { it.equals("Roboto-Regular.ttf", ignoreCase = true) }
                         ?: fontFileNames.first()
                     val symlinkCmd = buildFontSymlinkCommand(primaryFont)
                     val symRes = RootShell.execBlocking(symlinkCmd, timeoutSec = 20)
                     if (!symRes.isSuccess) {
-                        throw IllegalStateException("Помилка симлінків шрифтів: ${symRes.stderr}")
+                        throw IllegalStateException(context.getString(R.string.engine_err_font_symlinks, symRes.stderr))
                     }
-                    report(4, "Налаштування шрифтів", "Базовий шрифт: $primaryFont")
+                    report(4, stepFonts, context.getString(R.string.engine_log_primary_font, primaryFont))
                 } else {
-                    report(4, "Налаштування шрифтів", "Пропущено (компонент не обрано)")
+                    report(4, stepFonts, context.getString(R.string.engine_log_skipped))
                 }
 
                 // Step 5: Wallpapers (skip FLAG_LOCK when theme provides a custom MAML lockscreen,
@@ -175,15 +185,17 @@ class RootThemeEngine(
                 val hasCustomLockscreen = ThemeComponent.LOCKSCREEN in selectedComponents &&
                     stagedEntries.any { it.equals("lockscreen", ignoreCase = true) }
 
+                val stepWallpapers = context.getString(R.string.engine_step_wallpapers)
                 if (ThemeComponent.WALLPAPER in selectedComponents && extractedWallpapers.isNotEmpty()) {
-                    report(5, "Застосування шпалер", "Встановлення шпалер системи...")
-                    applyWallpapers(extractedWallpapers, hasCustomLockscreen) { report(5, "Застосування шпалер", it) }
+                    report(5, stepWallpapers, context.getString(R.string.engine_log_wallpapers))
+                    applyWallpapers(extractedWallpapers, hasCustomLockscreen) { report(5, stepWallpapers, it) }
                 } else {
-                    report(5, "Застосування шпалер", "Пропущено (компонент не обрано)")
+                    report(5, stepWallpapers, context.getString(R.string.engine_log_skipped))
                 }
 
                 // Step 6: Permissions, SELinux, active marker, MAML lockscreen activation, native live reload
-                report(6, "Фіналізація та оновлення", "Виставлення прав і SELinux...")
+                val stepFinalize = context.getString(R.string.engine_step_finalize)
+                report(6, stepFinalize, context.getString(R.string.engine_log_permissions))
                 val marker = ActiveThemeMarker(
                     title = theme.title,
                     author = theme.author,
@@ -199,27 +211,30 @@ class RootThemeEngine(
                 }
                 val finRes = RootShell.execBlocking(finalizeCmd, timeoutSec = 30)
                 if (!finRes.isSuccess) {
-                    throw IllegalStateException("Помилка прав/SELinux: ${finRes.stderr.ifBlank { finRes.stdout }}")
+                    throw IllegalStateException(
+                        context.getString(R.string.engine_err_permissions, finRes.stderr.ifBlank { finRes.stdout })
+                    )
                 }
 
                 if (hasCustomLockscreen) {
-                    report(6, "Фіналізація та оновлення", "Активація MAML екрану блокування...")
+                    report(6, stepFinalize, context.getString(R.string.engine_log_maml_start))
                     MiuiLockscreenBridge.activateMamlLockscreen(
                         context = context,
                         lockWallpaperSourcePath = "${BackupManager.THEME_DIR}/lock_wallpaper",
                     )
-                        .onSuccess { report(6, "Фіналізація та оновлення", it) }
-                        .onFailure { report(6, "Фіналізація та оновлення", "MAML bridge: ${it.message}") }
+                        .onSuccess { report(6, stepFinalize, it) }
+                        .onFailure { report(6, stepFinalize, context.getString(R.string.engine_log_maml_error, it.message.orEmpty())) }
                 }
 
                 val flagNames = ThemeComponent.collectMiuiFlagNames(selectedComponents)
-                report(6, "Фіналізація та оновлення", "Живе оновлення інтерфейсу...")
-                triggerLiveReload(apkPath, flagNames) { report(6, "Фіналізація та оновлення", it) }
+                report(6, stepFinalize, context.getString(R.string.engine_log_live_reload))
+                triggerLiveReload(context, apkPath, flagNames) { report(6, stepFinalize, it) }
 
+                val stepDone = context.getString(R.string.engine_step_done)
                 if (ThemeComponent.BOOT_ANIMATION in selectedComponents) {
-                    report(6, "Готово", "Бут-анімація запрацює після наступного перезавантаження.")
+                    report(6, stepDone, context.getString(R.string.engine_log_done_boot))
                 } else {
-                    report(6, "Готово", "Тему «${theme.title}» успішно застосовано!")
+                    report(6, stepDone, context.getString(R.string.engine_log_done, theme.title))
                 }
             } finally {
                 appStageDir.deleteRecursively()
@@ -240,9 +255,9 @@ class RootThemeEngine(
         val product = readProp("ro.product.device").ifBlank { Build.DEVICE }
         val selinux = if (hasRoot) {
             RootShell.execBlocking("stat -c '%C' ${BackupManager.THEME_DIR} 2>/dev/null").stdout.trim()
-                .ifBlank { "невідомо" }
+                .ifBlank { context.getString(R.string.status_unknown) }
         } else {
-            "немає root"
+            context.getString(R.string.status_no_root)
         }
         val activeTheme = if (hasRoot) readActiveTheme() else null
         val backupCount = if (hasRoot) BackupManager.listBackups().size else 0
@@ -363,7 +378,7 @@ class RootThemeEngine(
             if (bitmap != null) {
                 wm.setBitmap(bitmap, null, true, WallpaperManager.FLAG_SYSTEM)
                 bitmap.recycle()
-                onLog("Шпалери робочого столу оновлено.")
+                onLog(context.getString(R.string.engine_log_home_wallpaper))
             }
         }
 
@@ -375,10 +390,10 @@ class RootThemeEngine(
                 if (bitmap != null) {
                     wm.setBitmap(bitmap, null, true, WallpaperManager.FLAG_LOCK)
                     bitmap.recycle()
-                    onLog("Шпалери екрану блокування оновлено.")
+                    onLog(context.getString(R.string.engine_log_lock_wallpaper))
                 }
             } else {
-                onLog("Шпалери блокування збережено для MAML lockscreen (без FLAG_LOCK).")
+                onLog(context.getString(R.string.engine_log_lock_wallpaper_maml))
             }
         }
     }
@@ -416,6 +431,7 @@ class RootThemeEngine(
 
     companion object {
         fun triggerLiveReload(
+            context: Context,
             apkPath: String,
             flagNames: List<String>,
             onLog: (String) -> Unit,
@@ -424,9 +440,9 @@ class RootThemeEngine(
             val cmd = "CLASSPATH=${RootShell.shellQuote(apkPath)} app_process / com.resh.hypermtz.root.ThemeReloadMain $args"
             val res = RootShell.execBlocking(cmd, timeoutSec = 20)
             if (res.isSuccess) {
-                onLog("Ресурси оновлено (${res.stdout.trim()}).")
+                onLog(context.getString(R.string.engine_log_reload_ok, res.stdout.trim()))
             } else {
-                onLog("Попередження live-reload: ${res.stderr.ifBlank { res.stdout }}")
+                onLog(context.getString(R.string.engine_log_reload_warn, res.stderr.ifBlank { res.stdout }))
             }
         }
     }

@@ -42,10 +42,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
+import com.resh.hypermtz.R
 import com.resh.hypermtz.data.mtz.MtzThemeInfo
 import com.resh.hypermtz.data.root.BackupManager
 import java.io.File
@@ -62,10 +64,10 @@ fun ThemesScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("HyperMTZ", fontWeight = FontWeight.SemiBold) },
+                title = { Text(stringResource(R.string.app_name), fontWeight = FontWeight.SemiBold) },
                 actions = {
                     IconButton(onClick = onRefresh, enabled = !state.isLoading && !state.isBusy) {
-                        Icon(Icons.Outlined.Refresh, contentDescription = "Оновити")
+                        Icon(Icons.Outlined.Refresh, contentDescription = stringResource(R.string.action_refresh))
                     }
                 },
             )
@@ -74,7 +76,7 @@ fun ThemesScreen(
             ExtendedFloatingActionButton(
                 onClick = onOpenPicker,
                 icon = { Icon(Icons.Outlined.Add, contentDescription = null) },
-                text = { Text("Відкрити .mtz") },
+                text = { Text(stringResource(R.string.themes_open_mtz)) },
             )
         },
     ) { padding ->
@@ -121,10 +123,10 @@ fun ThemesScreen(
                                 tint = MaterialTheme.colorScheme.primary,
                             )
                             Spacer(Modifier.height(12.dp))
-                            Text("Поки що немає тем", style = MaterialTheme.typography.titleMedium)
+                            Text(stringResource(R.string.themes_empty_title), style = MaterialTheme.typography.titleMedium)
                             Spacer(Modifier.height(4.dp))
                             Text(
-                                "Покладіть .mtz у /sdcard/MIUI/theme/ або натисніть «Відкрити .mtz».",
+                                stringResource(R.string.themes_empty_hint),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -150,7 +152,7 @@ fun ThemesScreen(
                     ) {
                         Column(modifier = Modifier.padding(14.dp)) {
                             Text(
-                                "Не вдалося прочитати деякі файли:",
+                                stringResource(R.string.themes_parse_errors),
                                 style = MaterialTheme.typography.labelLarge,
                                 color = MaterialTheme.colorScheme.onErrorContainer,
                             )
@@ -200,7 +202,7 @@ private fun StatusSummaryCard(
                     )
                     Spacer(Modifier.width(8.dp))
                     Text(
-                        text = if (hasRoot) "Root активний" else "Немає Root-доступу",
+                        text = stringResource(if (hasRoot) R.string.themes_root_active else R.string.themes_root_missing),
                         style = MaterialTheme.typography.labelLarge,
                     )
                 }
@@ -215,7 +217,7 @@ private fun StatusSummaryCard(
                         )
                         Spacer(Modifier.width(6.dp))
                         Text(
-                            text = if (vector.isReady) "Захист Vector OK" else "Vector вимкнено",
+                            text = stringResource(if (vector.isReady) R.string.themes_vector_ok else R.string.themes_vector_disabled),
                             style = MaterialTheme.typography.labelMedium,
                         )
                     }
@@ -224,7 +226,7 @@ private fun StatusSummaryCard(
 
             if (health?.activeTheme != null) {
                 Text(
-                    text = "Активна тема: ${health.activeTheme.title}",
+                    text = stringResource(R.string.themes_active_label, health.activeTheme.title),
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.Medium,
                     maxLines = 1,
@@ -239,13 +241,13 @@ private fun StatusSummaryCard(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        "Увімкніть тихий DRM-захист, щоб тема не скидалась.",
+                        stringResource(R.string.themes_vector_hint),
                         style = MaterialTheme.typography.bodySmall,
                         modifier = Modifier.weight(1f),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     TextButton(onClick = onEnableVectorGuard, enabled = !state.isBusy) {
-                        Text("Увімкнути")
+                        Text(stringResource(R.string.action_enable))
                     }
                 }
             }
@@ -316,14 +318,18 @@ private fun ThemeCard(
                 Spacer(Modifier.height(2.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     if (isActive) {
-                        AssistChip(onClick = onClick, label = { Text("Активна") })
+                        AssistChip(onClick = onClick, label = { Text(stringResource(R.string.themes_chip_active)) })
                     }
                     theme.uiVersion?.let {
                         AssistChip(onClick = onClick, label = { Text("UI $it") })
                     }
                 }
                 Text(
-                    text = "${BackupManager.formatBytes(theme.fileSizeBytes)} · ${theme.availableComponents.size} комп.",
+                    text = stringResource(
+                        R.string.themes_card_meta,
+                        BackupManager.formatBytes(theme.fileSizeBytes),
+                        theme.availableComponents.size,
+                    ),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

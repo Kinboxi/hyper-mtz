@@ -1,6 +1,8 @@
 package com.resh.hypermtz.data.root
 
+import android.content.Context
 import com.resh.hypermtz.BuildConfig
+import com.resh.hypermtz.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
@@ -51,12 +53,12 @@ object VectorGuardManager {
         )
     }
 
-    suspend fun enableGuard(): Result<VectorGuardStatus> = withContext(Dispatchers.IO) {
+    suspend fun enableGuard(context: Context): Result<VectorGuardStatus> = withContext(Dispatchers.IO) {
         runCatching {
             val enableRes = RootShell.execBlocking("$VECTOR_CLI modules enable $MODULE_PKG")
             if (!enableRes.isSuccess) {
                 throw IllegalStateException(
-                    "Не вдалося увімкнути модуль у Vector: ${enableRes.stderr.ifBlank { enableRes.stdout }}"
+                    context.getString(R.string.vector_err_enable, enableRes.stderr.ifBlank { enableRes.stdout })
                 )
             }
 
@@ -64,7 +66,7 @@ object VectorGuardManager {
             val scopeRes = RootShell.execBlocking("$VECTOR_CLI scope set $MODULE_PKG $scopeArgs")
             if (!scopeRes.isSuccess) {
                 throw IllegalStateException(
-                    "Не вдалося налаштувати scope у Vector: ${scopeRes.stderr.ifBlank { scopeRes.stdout }}"
+                    context.getString(R.string.vector_err_scope, scopeRes.stderr.ifBlank { scopeRes.stdout })
                 )
             }
 

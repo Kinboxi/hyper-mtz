@@ -4,6 +4,7 @@ import android.app.Application
 import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.resh.hypermtz.R
 import com.resh.hypermtz.data.mtz.MtzLibraryRepository
 import com.resh.hypermtz.data.mtz.MtzThemeInfo
 import com.resh.hypermtz.data.mtz.ThemeComponent
@@ -87,6 +88,10 @@ class HyperMtzViewModel(application: Application) : AndroidViewModel(application
         _state.update { it.copy(selectedTheme = null, applyProgress = null) }
     }
 
+    private fun str(resId: Int, vararg args: Any): String {
+        return getApplication<Application>().getString(resId, *args)
+    }
+
     fun importMtz(uri: Uri, saveToLibrary: Boolean) {
         viewModelScope.launch {
             _state.update { it.copy(isBusy = true, error = null, message = null) }
@@ -102,7 +107,7 @@ class HyperMtzViewModel(application: Application) : AndroidViewModel(application
                 }
                 refreshAll()
             }.onFailure { err ->
-                _state.update { it.copy(isBusy = false, error = err.message ?: "Помилка імпорту .mtz") }
+                _state.update { it.copy(isBusy = false, error = err.message ?: str(R.string.vm_import_error)) }
             }
         }
     }
@@ -112,7 +117,7 @@ class HyperMtzViewModel(application: Application) : AndroidViewModel(application
             _state.update {
                 it.copy(
                     isBusy = true,
-                    applyProgress = ApplyProgress(0, 6, "Підготовка..."),
+                    applyProgress = ApplyProgress(0, 6, str(R.string.vm_preparing)),
                     operationLogs = emptyList(),
                     error = null,
                     message = null,
@@ -133,19 +138,20 @@ class HyperMtzViewModel(application: Application) : AndroidViewModel(application
                     it.copy(
                         isBusy = false,
                         message = if (ThemeComponent.BOOT_ANIMATION in selectedComponents) {
-                            "Тему застосовано. Бут-анімація запрацює після перезавантаження."
+                            str(R.string.vm_apply_success_boot)
                         } else {
-                            "Тему «${theme.title}» успішно застосовано!"
+                            str(R.string.vm_apply_success, theme.title)
                         },
                     )
                 }
                 refreshAll()
             }.onFailure { err ->
+                val msg = err.message ?: str(R.string.vm_apply_error)
                 _state.update {
                     it.copy(
                         isBusy = false,
-                        error = err.message ?: "Не вдалося застосувати тему",
-                        operationLogs = it.operationLogs + "ПОМИЛКА: ${err.message}",
+                        error = msg,
+                        operationLogs = it.operationLogs + str(R.string.vm_log_error_prefix, msg),
                     )
                 }
             }
@@ -155,13 +161,13 @@ class HyperMtzViewModel(application: Application) : AndroidViewModel(application
     fun createManualBackup() {
         viewModelScope.launch {
             _state.update { it.copy(isBusy = true, error = null, message = null) }
-            val label = "Ручний бекап"
-            val result = BackupManager.createBackup(label = label, isAuto = false)
+            val label = str(R.string.vm_manual_backup_label)
+            val result = BackupManager.createBackup(context = getApplication(), label = label, isAuto = false)
             result.onSuccess {
-                _state.update { it.copy(isBusy = false, message = "Бекап створено.") }
+                _state.update { it.copy(isBusy = false, message = str(R.string.vm_backup_created)) }
                 refreshAll()
             }.onFailure { err ->
-                _state.update { it.copy(isBusy = false, error = err.message ?: "Помилка створення бекапу") }
+                _state.update { it.copy(isBusy = false, error = err.message ?: str(R.string.vm_backup_create_error)) }
             }
         }
     }
@@ -169,27 +175,27 @@ class HyperMtzViewModel(application: Application) : AndroidViewModel(application
     fun restoreBackup(snapshot: BackupSnapshot) {
         viewModelScope.launch {
             _state.update { it.copy(isBusy = true, operationLogs = emptyList(), error = null, message = null) }
-            val result = BackupManager.restoreBackup(snapshot.id, apkPath) { line ->
+            val result = BackupManager.restoreBackup(getApplication(), snapshot.id, apkPath) { line ->
                 _state.update { it.copy(operationLogs = it.operationLogs + line) }
             }
             result.onSuccess {
-                _state.update { it.copy(isBusy = false, message = "Відновлено: ${snapshot.label}") }
+                _state.update { it.copy(isBusy = false, message = str(R.string.vm_backup_restored, snapshot.label)) }
                 refreshAll()
             }.onFailure { err ->
-                _state.update { it.copy(isBusy = false, error = err.message ?: "Помилка відновлення") }
+                _state.update { it.copy(isBusy = false, error = err.message ?: str(R.string.vm_backup_restore_error)) }
             }
         }
     }
 
     fun deleteBackup(snapshot: BackupSnapshot) {
         viewModelScope.launch {
-            BackupManager.deleteBackup(snapshot.id)
+            BackupManager.deleteBackup(getApplication(), snapshot.id)
                 .onSuccess {
-                    _state.update { it.copy(message = "Бекап видалено.") }
+                    _state.update { it.copy(message = str(R.string.vm_backup_deleted)) }
                     refreshAll()
                 }
                 .onFailure { err ->
-                    _state.update { it.copy(error = err.message ?: "Не вдалося видалити бекап") }
+                    _state.update { it.copy(error = err.message ?: str(R.string.vm_backup_delete_error)) }
                 }
         }
     }
@@ -197,14 +203,14 @@ class HyperMtzViewModel(application: Application) : AndroidViewModel(application
     fun resetToDefault() {
         viewModelScope.launch {
             _state.update { it.copy(isBusy = true, operationLogs = emptyList(), error = null, message = null) }
-            val result = BackupManager.resetToDefault(apkPath) { line ->
+            val result = BackupManager.resetToDefault(getApplication(), apkPath) { line ->
                 _state.update { it.copy(operationLogs = it.operationLogs + line) }
             }
             result.onSuccess {
-                _state.update { it.copy(isBusy = false, message = "Стандартну тему HyperOS відновлено.") }
+                _state.update { it.copy(isBusy = false, message = str(R.string.vm_reset_success)) }
                 refreshAll()
             }.onFailure { err ->
-                _state.update { it.copy(isBusy = false, error = err.message ?: "Помилка скидання") }
+                _state.update { it.copy(isBusy = false, error = err.message ?: str(R.string.vm_reset_error)) }
             }
         }
     }
@@ -212,18 +218,18 @@ class HyperMtzViewModel(application: Application) : AndroidViewModel(application
     fun enableVectorGuard() {
         viewModelScope.launch {
             _state.update { it.copy(isBusy = true, error = null, message = null) }
-            VectorGuardManager.enableGuard()
+            VectorGuardManager.enableGuard(getApplication())
                 .onSuccess { status ->
                     _state.update {
                         it.copy(
                             isBusy = false,
                             vectorGuard = status,
-                            message = "Захист у Vector увімкнено. Перезавантажте пристрій 1 раз для активації.",
+                            message = str(R.string.vm_vector_enabled_msg),
                         )
                     }
                 }
                 .onFailure { err ->
-                    _state.update { it.copy(isBusy = false, error = err.message ?: "Не вдалося налаштувати Vector") }
+                    _state.update { it.copy(isBusy = false, error = err.message ?: str(R.string.vm_vector_error)) }
                 }
         }
     }
@@ -232,14 +238,14 @@ class HyperMtzViewModel(application: Application) : AndroidViewModel(application
         viewModelScope.launch {
             _state.update { it.copy(isBusy = true, error = null, message = null) }
             var output = ""
-            RootThemeEngine.triggerLiveReload(apkPath, emptyList()) { output = it }
-            _state.update { it.copy(isBusy = false, message = output.ifBlank { "Запит на оновлення відправлено." }) }
+            RootThemeEngine.triggerLiveReload(getApplication(), apkPath, emptyList()) { output = it }
+            _state.update { it.copy(isBusy = false, message = output.ifBlank { str(R.string.vm_reload_sent) }) }
         }
     }
 
     fun clearCache() {
         val freed = repository.clearCache()
-        _state.update { it.copy(message = "Кеш очищено (${BackupManager.formatBytes(freed)}).") }
+        _state.update { it.copy(message = str(R.string.vm_cache_cleared, BackupManager.formatBytes(freed))) }
         refreshAll()
     }
 

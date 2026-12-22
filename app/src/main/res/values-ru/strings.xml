@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">HyperMTZ</string>
+    <string name="xposed_description">Тихая DRM-защита для тем HyperMTZ на HyperOS (только android + ThemeManager, без уведомлений).</string>
+
+    <!-- Bottom navigation -->
+    <string name="nav_themes">Темы</string>
+    <string name="nav_backups">Бэкапы</string>
+    <string name="nav_system">Система</string>
+
+    <!-- Common -->
+    <string name="action_cancel">Отмена</string>
+    <string name="action_delete">Удалить</string>
+    <string name="action_restore">Восстановить</string>
+    <string name="action_enable">Включить</string>
+    <string name="action_refresh">Обновить</string>
+    <string name="action_back">Назад</string>
+    <string name="status_unknown">неизвестно</string>
+    <string name="status_no_root">нет root</string>
+    <string name="unknown_theme">Неизвестная тема</string>
+
+    <!-- Themes screen -->
+    <string name="themes_open_mtz">Открыть .mtz</string>
+    <string name="themes_empty_title">Тем пока нет</string>
+    <string name="themes_empty_hint">Положите .mtz в /sdcard/MIUI/theme/ или нажмите «Открыть .mtz».</string>
+    <string name="themes_parse_errors">Не удалось прочитать некоторые файлы:</string>
+    <string name="themes_root_active">Root активен</string>
+    <string name="themes_root_missing">Нет Root-доступа</string>
+    <string name="themes_vector_ok">Защита Vector OK</string>
+    <string name="themes_vector_disabled">Vector выключен</string>
+    <string name="themes_active_label">Активная тема: %1$s</string>
+    <string name="themes_vector_hint">Включите тихую DRM-защиту, чтобы тема не сбрасывалась.</string>
+    <string name="themes_chip_active">Активна</string>
+    <string name="themes_card_meta">%1$s · %2$d комп.</string>
+
+    <!-- Theme detail screen -->
+    <string name="detail_applying">Применение…</string>
+    <string name="detail_apply_count">Применить (%1$d)</string>
+    <string name="detail_preview_cd">Превью %1$d</string>
+    <string name="detail_components">Компоненты</string>
+    <string name="detail_select_all">Выбрать все</string>
+    <string name="detail_deselect_all">Снять все</string>
+    <string name="detail_show_log">Показать лог (%1$d)</string>
+    <string name="detail_hide_log">Скрыть лог</string>
+    <string name="compat_warning_missing_ui_version">В description.xml не указан uiVersion — проверьте компоненты перед применением.</string>
+    <string name="compat_warning_old_ui_version">Тема создана для старой версии MIUI/HyperOS (uiVersion %1$d; HyperOS 3.0 использует uiVersion 17). Некоторые элементы SystemUI могут отличаться.</string>
+
+    <!-- Theme components -->
+    <string name="component_icons_name">Иконки</string>
+    <string name="component_icons_desc">Иконки приложений и динамические маски</string>
+    <string name="component_statusbar_name">Статус-бар и Шторка</string>
+    <string name="component_statusbar_desc">Быстрые настройки, батарея, сеть, плагин SystemUI</string>
+    <string name="component_lockscreen_name">Экран блокировки</string>
+    <string name="component_lockscreen_desc">Lockscreen и виджеты часов</string>
+    <string name="component_fonts_name">Шрифты</string>
+    <string name="component_fonts_desc">Системные TTF/OTF шрифты с симлинками HyperOS</string>
+    <string name="component_wallpaper_name">Обои</string>
+    <string name="component_wallpaper_desc">Обои рабочего стола, блокировки и miwallpaper</string>
+    <string name="component_bootanimation_name">Бут-анимация</string>
+    <string name="component_bootanimation_desc">Анимация запуска системы (требует перезагрузки)</string>
+    <string name="component_aod_name">Always-On Display</string>
+    <string name="component_aod_desc">Оформление активного экрана AOD</string>
+    <string name="component_launcher_name">Рабочий стол</string>
+    <string name="component_launcher_desc">Лаунчер MIUI/POCO (com.miui.home)</string>
+    <string name="component_system_apps_name">Системный UI и приложения</string>
+    <string name="component_system_apps_desc">Настройки, телефон, сообщения, framework-оверлеи</string>
+
+    <!-- Backups screen -->
+    <string name="backups_create">Создать</string>
+    <string name="backups_reset_stock">Сбросить на стандартную тему HyperOS</string>
+    <string name="backups_empty">Бэкапы появятся автоматически перед первым применением темы или после нажатия «Создать».</string>
+    <string name="backups_type_baseline">Базовый</string>
+    <string name="backups_type_auto">Авто</string>
+    <string name="backups_type_manual">Ручной</string>
+    <string name="backups_dialog_restore_title">Восстановить бэкап?</string>
+    <string name="backups_dialog_restore_text">Текущие файлы темы будут заменены на «%1$s».</string>
+    <string name="backups_dialog_delete_title">Удалить бэкап?</string>
+    <string name="backups_dialog_delete_text">«%1$s» будет удалён навсегда.</string>
+    <string name="backups_dialog_reset_title">Сбросить тему?</string>
+    <string name="backups_dialog_reset_text">Перед очисткой будет создан автобэкап. Пользовательские модули тем будут удалены.</string>
+    <string name="backups_dialog_reset_confirm">Сбросить</string>
+
+    <!-- Settings screen -->
+    <string name="settings_device">Устройство</string>
+    <string name="settings_model">Модель</string>
+    <string name="settings_firmware">Прошивка</string>
+    <string name="settings_android">Android</string>
+    <string name="settings_root">Root (Magisk)</string>
+    <string name="settings_root_active">Активен</string>
+    <string name="settings_root_missing">Нет</string>
+    <string name="settings_selinux">SELinux темы</string>
+    <string name="settings_backups_count">Бэкапов</string>
+    <string name="settings_vector_title">Защита Vector</string>
+    <string name="settings_vector_version">Версия</string>
+    <string name="settings_vector_module">Модуль</string>
+    <string name="settings_vector_enabled">Включён</string>
+    <string name="settings_vector_disabled">Выключен</string>
+    <string name="settings_vector_scope">Scope</string>
+    <string name="settings_vector_missing_scope">Не хватает: %1$s</string>
+    <string name="settings_vector_enable_btn">Включить защиту в Vector</string>
+    <string name="settings_vector_not_found">Vector (LSPosed) не найден. Темы будут работать, но HyperOS может сбросить их через 24 часа.</string>
+    <string name="settings_actions">Действия</string>
+    <string name="settings_reload_resources">Обновить ресурсы темы</string>
+    <string name="settings_clear_cache">Очистить кэш превью</string>
+    <string name="settings_reboot">Перезагрузить устройство</string>
+    <string name="settings_reboot_dialog_title">Перезагрузить телефон?</string>
+    <string name="settings_reboot_dialog_text">Требуется один раз после включения защиты Vector или смены бут-анимации.</string>
+    <string name="settings_reboot_confirm">Перезагрузить</string>
+
+    <!-- ViewModel notices & errors -->
+    <string name="vm_import_error">Ошибка импорта .mtz</string>
+    <string name="vm_preparing">Подготовка…</string>
+    <string name="vm_apply_success_boot">Тема применена. Бут-анимация заработает после перезагрузки.</string>
+    <string name="vm_apply_success">Тема «%1$s» успешно применена!</string>
+    <string name="vm_apply_error">Не удалось применить тему</string>
+    <string name="vm_log_error_prefix">ОШИБКА: %1$s</string>
+    <string name="vm_manual_backup_label">Ручной бэкап</string>
+    <string name="vm_backup_created">Бэкап создан.</string>
+    <string name="vm_backup_create_error">Ошибка создания бэкапа</string>
+    <string name="vm_backup_restored">Восстановлено: %1$s</string>
+    <string name="vm_backup_restore_error">Ошибка восстановления</string>
+    <string name="vm_backup_deleted">Бэкап удалён.</string>
+    <string name="vm_backup_delete_error">Не удалось удалить бэкап</string>
+    <string name="vm_reset_success">Стандартная тема HyperOS восстановлена.</string>
+    <string name="vm_reset_error">Ошибка сброса</string>
+    <string name="vm_vector_enabled_msg">Защита в Vector включена. Перезагрузите устройство 1 раз для активации.</string>
+    <string name="vm_vector_error">Не удалось настроить Vector</string>
+    <string name="vm_reload_sent">Запрос на обновление отправлен.</string>
+    <string name="vm_cache_cleared">Кэш очищен (%1$s).</string>
+
+    <!-- RootThemeEngine -->
+    <string name="engine_err_no_components">Выберите хотя бы один компонент для применения.</string>
+    <string name="engine_err_no_root">Нет root-доступа (Magisk). Предоставьте права суперпользователя.</string>
+    <string name="engine_step_backup">Резервное копирование</string>
+    <string name="engine_log_check_baseline">Проверка базового бэкапа…</string>
+    <string name="engine_backup_before_theme">Перед «%1$s»</string>
+    <string name="engine_step_extract">Распаковка и проверка</string>
+    <string name="engine_log_extracting">Извлечение выбранных компонентов (%1$d)…</string>
+    <string name="engine_err_unsafe_path">Опасный путь в теме: %1$s</string>
+    <string name="engine_err_stage_escape">Выход за пределы staging-папки: %1$s</string>
+    <string name="engine_err_empty_file">Пустой файл в теме: %1$s</string>
+    <string name="engine_err_corrupt_zip">Повреждённый модуль (не ZIP): %1$s</string>
+    <string name="engine_err_no_files">Файлы для выбранных компонентов не найдены.</string>
+    <string name="engine_log_validated">Проверено файлов: %1$d</string>
+    <string name="engine_err_staging">Ошибка staging: %1$s</string>
+    <string name="engine_step_install">Установка компонентов</string>
+    <string name="engine_log_updating">Обновление /data/system/theme/…</string>
+    <string name="engine_err_copy">Ошибка копирования: %1$s</string>
+    <string name="engine_step_fonts">Настройка шрифтов</string>
+    <string name="engine_log_font_symlinks">Генерация симлинков HyperOS…</string>
+    <string name="engine_err_font_symlinks">Ошибка симлинков шрифтов: %1$s</string>
+    <string name="engine_log_primary_font">Базовый шрифт: %1$s</string>
+    <string name="engine_log_skipped">Пропущено (компонент не выбран)</string>
+    <string name="engine_step_wallpapers">Применение обоев</string>
+    <string name="engine_log_wallpapers">Установка обоев системы…</string>
+    <string name="engine_log_home_wallpaper">Обои рабочего стола обновлены.</string>
+    <string name="engine_log_lock_wallpaper">Обои экрана блокировки обновлены.</string>
+    <string name="engine_log_lock_wallpaper_maml">Обои блокировки сохранены для MAML lockscreen (без FLAG_LOCK).</string>
+    <string name="engine_step_finalize">Финализация и обновление</string>
+    <string name="engine_log_permissions">Применение прав и SELinux…</string>
+    <string name="engine_err_permissions">Ошибка прав/SELinux: %1$s</string>
+    <string name="engine_log_maml_start">Активация MAML экрана блокировки…</string>
+    <string name="engine_log_maml_error">MAML bridge: %1$s</string>
+    <string name="engine_log_live_reload">Живое обновление интерфейса…</string>
+    <string name="engine_step_done">Готово</string>
+    <string name="engine_log_done_boot">Бут-анимация заработает после следующей перезагрузки.</string>
+    <string name="engine_log_done">Тема «%1$s» успешно применена!</string>
+    <string name="engine_log_reload_ok">Ресурсы обновлены (%1$s).</string>
+    <string name="engine_log_reload_warn">Предупреждение live-reload: %1$s</string>
+
+    <!-- BackupManager -->
+    <string name="backup_baseline_label">Исходное состояние HyperOS</string>
+    <string name="backup_reset_auto_label">Перед сбросом на стандартную тему</string>
+    <string name="backup_log_creating">Создание бэкапа «%1$s»…</string>
+    <string name="backup_err_tar">Ошибка tar: %1$s</string>
+    <string name="backup_err_meta">Не удалось сохранить метаданные бэкапа: %1$s</string>
+    <string name="backup_log_saved">Бэкап сохранён (%1$s).</string>
+    <string name="backup_err_invalid_id">Некорректный ID бэкапа: %1$s</string>
+    <string name="backup_err_delete">Не удалось удалить бэкап</string>
+    <string name="backup_log_verifying">Проверка целостности архива…</string>
+    <string name="backup_err_corrupt">Бэкап повреждён или не найден: %1$s</string>
+    <string name="backup_log_restoring">Восстановление /data/system/theme/…</string>
+    <string name="backup_err_restore">Ошибка восстановления: %1$s</string>
+    <string name="backup_log_reloading">Обновление ресурсов HyperOS…</string>
+    <string name="backup_log_restored">Откат успешно завершён.</string>
+    <string name="backup_log_clearing">Очистка пользовательских модулей темы…</string>
+    <string name="backup_err_reset">Ошибка сброса: %1$s</string>
+    <string name="backup_log_reset_done">Стандартная тема восстановлена. Для полного обновления бут-анимации перезагрузите устройство.</string>
+
+    <!-- VectorGuardManager -->
+    <string name="vector_err_enable">Не удалось включить модуль в Vector: %1$s</string>
+    <string name="vector_err_scope">Не удалось настроить scope в Vector: %1$s</string>
+
+    <!-- MtzLibraryRepository -->
+    <string name="repo_err_open">Не удалось открыть выбранный файл.</string>
+    <string name="repo_err_access">Нет доступа к файлу: %1$s</string>
+
+    <!-- MiuiLockscreenBridge -->
+    <string name="maml_err_bind">Не удалось подключиться к MiuiWallPaperControllerService</string>
+    <string name="maml_err_write">Ошибка записи MAML-обоев: %1$s</string>
+    <string name="maml_log_activated">MAML lockscreen активирован (targets=%1$d, removed=%2$d).</string>
+</resources>
