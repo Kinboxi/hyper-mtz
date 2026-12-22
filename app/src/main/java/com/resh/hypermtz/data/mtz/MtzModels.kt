@@ -1,0 +1,154 @@
+package com.resh.hypermtz.data.mtz
+
+import org.json.JSONArray
+import org.json.JSONObject
+
+enum class ThemeComponent(
+    val id: String,
+    val displayName: String,
+    val description: String,
+    val miuiFlagNames: List<String>,
+) {
+    ICONS(
+        id = "icons",
+        displayName = "Іконки",
+        description = "Іконки додатків та динамічні маски",
+        miuiFlagNames = listOf("THEME_FLAG_ICON"),
+    ),
+    STATUSBAR(
+        id = "statusbar",
+        displayName = "Статус-бар і Шторка",
+        description = "Швидкі налаштування, батарея, мережа, плагін SystemUI",
+        miuiFlagNames = listOf("THEME_FLAG_STATUSBAR"),
+    ),
+    LOCKSCREEN(
+        id = "lockscreen",
+        displayName = "Екран блокування",
+        description = "Lockscreen та віджети годинника",
+        miuiFlagNames = listOf("THEME_FLAG_LOCKSCREEN", "THEME_FLAG_LOCKSTYLE", "THEME_FLAG_CLOCK"),
+    ),
+    FONTS(
+        id = "fonts",
+        displayName = "Шрифти",
+        description = "Системні TTF/OTF шрифти з HyperOS симлінками",
+        miuiFlagNames = listOf("THEME_FLAG_FONT"),
+    ),
+    WALLPAPER(
+        id = "wallpaper",
+        displayName = "Шпалери",
+        description = "Шпалери робочого столу, блокування та miwallpaper",
+        miuiFlagNames = listOf("THEME_FLAG_WALLPAPER", "THEME_FLAG_MIWALLPAPER"),
+    ),
+    BOOT_ANIMATION(
+        id = "bootanimation",
+        displayName = "Бут-анімація",
+        description = "Анімація запуску системи (потребує перезавантаження)",
+        miuiFlagNames = listOf("THEME_FLAG_BOOT_ANIMATION"),
+    ),
+    AOD(
+        id = "aod",
+        displayName = "Always-On Display",
+        description = "Оформлення активного екрану AOD",
+        miuiFlagNames = listOf("THEME_FLAG_LOCKSCREEN"),
+    ),
+    LAUNCHER(
+        id = "launcher",
+        displayName = "Робочий стіл",
+        description = "Лаунчер MIUI/POCO (com.miui.home)",
+        miuiFlagNames = listOf("THEME_FLAG_LAUNCHER"),
+    ),
+    SYSTEM_APPS(
+        id = "system_apps",
+        displayName = "Системний UI та додатки",
+        description = "Налаштування, телефон, повідомлення, framework-оверлеї",
+        miuiFlagNames = listOf(
+            "THEME_FLAG_FRAMEWORK",
+            "THEME_FLAG_THIRD_APP",
+            "THEME_FLAG_CONTACT",
+            "THEME_FLAG_MMS",
+        ),
+    );
+
+    companion object {
+        fun collectMiuiFlagNames(components: Set<ThemeComponent>): List<String> {
+            return components
+                .flatMap { it.miuiFlagNames }
+                .distinct()
+                .sorted()
+        }
+    }
+}
+
+data class ThemeDescription(
+    val title: String? = null,
+    val author: String? = null,
+    val designer: String? = null,
+    val version: String? = null,
+    val uiVersion: Int? = null,
+    val description: String? = null,
+)
+
+data class MtzThemeInfo(
+    val id: String,
+    val filePath: String,
+    val displayFileName: String,
+    val title: String,
+    val author: String,
+    val designer: String,
+    val version: String,
+    val uiVersion: Int?,
+    val description: String,
+    val fileSizeBytes: Long,
+    val sha256: String,
+    val availableComponents: Set<ThemeComponent>,
+    val componentEntries: Map<ThemeComponent, List<String>>,
+    val previewPaths: List<String>,
+    val compatibilityWarning: String?,
+    val lastModifiedMs: Long,
+) {
+    val isImportedCache: Boolean
+        get() = !filePath.startsWith("/sdcard/MIUI/theme/") &&
+            !filePath.startsWith("/storage/emulated/0/MIUI/theme/")
+}
+
+data class ActiveThemeMarker(
+    val title: String,
+    val author: String,
+    val version: String,
+    val sha256: String,
+    val appliedAtMs: Long,
+    val components: List<String>,
+) {
+    fun toJson(): String {
+        val obj = JSONObject()
+        obj.put("title", title)
+        obj.put("author", author)
+        obj.put("version", version)
+        obj.put("sha256", sha256)
+        obj.put("appliedAtMs", appliedAtMs)
+        val arr = JSONArray()
+        components.forEach { arr.put(it) }
+        obj.put("components", arr)
+        return obj.toString(2)
+    }
+
+    companion object {
+        fun fromJson(raw: String): ActiveThemeMarker? {
+            return try {
+                val obj = JSONObject(raw)
+                val arr = obj.optJSONArray("components") ?: JSONArray()
+                val components = (0 until arr.length()).mapNotNull { arr.optString(it).takeIf(String::isNotBlank) }
+                ActiveThemeMarker(
+                    title = obj.optString("title", "Невідома тема"),
+                    author = obj.optString("author", ""),
+                    version = obj.optString("version", ""),
+                    sha256 = obj.optString("sha256", ""),
+                    appliedAtMs = obj.optLong("appliedAtMs", 0L),
+                    components = components,
+                )
+            } catch (_: Throwable) {
+                null
+            }
+        }
+    }
+}
