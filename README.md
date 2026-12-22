@@ -23,7 +23,7 @@ Get the latest APK from **[GitHub Releases](https://github.com/Kinboxi/hyper-mtz
 
 ## Install
 
-1. Install `HyperMTZ-v1.0.0.apk` from [Releases](https://github.com/Kinboxi/hyper-mtz/releases).
+1. Install the latest `HyperMTZ-v*.apk` from [Releases](https://github.com/Kinboxi/hyper-mtz/releases).
 2. Grant root access in Magisk.
 3. Tap **«Увімкнути захист у Vector»** on the **Themes** or **System** tab.
 4. Reboot **once** so Vector loads the hook into `system_server`.

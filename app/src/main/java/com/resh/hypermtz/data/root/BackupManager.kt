@@ -201,6 +201,7 @@ object BackupManager {
                 append("-exec rm -rf {} +; ")
                 append("mkdir -p $THEME_DIR/fonts $THEME_DIR/boots $THEME_DIR/rights; ")
                 append("rm -f $THEME_DIR/fonts/* $THEME_DIR/boots/bootanimation.zip $THEME_DIR/lock_wallpaper $ACTIVE_MARKER; ")
+                append("settings put secure flag_lock_wallpaper_type image >/dev/null 2>&1 || true; ")
                 append(fixPermissionsAndSelinuxCommand())
             }
             val res = RootShell.execBlocking(cmd, timeoutSec = 45, onLine = onLog)

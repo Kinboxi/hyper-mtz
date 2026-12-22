@@ -170,15 +170,19 @@ class RootThemeEngine(
                     report(4, "Налаштування шрифтів", "Пропущено (компонент не обрано)")
                 }
 
-                // Step 5: Wallpapers via Android WallpaperManager if WALLPAPER selected
+                // Step 5: Wallpapers (skip FLAG_LOCK when theme provides a custom MAML lockscreen,
+                // because WallpaperManager.FLAG_LOCK switches HyperOS 3.0 back to template mode)
+                val hasCustomLockscreen = ThemeComponent.LOCKSCREEN in selectedComponents &&
+                    stagedEntries.any { it.equals("lockscreen", ignoreCase = true) }
+
                 if (ThemeComponent.WALLPAPER in selectedComponents && extractedWallpapers.isNotEmpty()) {
                     report(5, "Застосування шпалер", "Встановлення шпалер системи...")
-                    applyWallpapers(extractedWallpapers) { report(5, "Застосування шпалер", it) }
+                    applyWallpapers(extractedWallpapers, hasCustomLockscreen) { report(5, "Застосування шпалер", it) }
                 } else {
                     report(5, "Застосування шпалер", "Пропущено (компонент не обрано)")
                 }
 
-                // Step 6: Permissions, SELinux, active marker, native live reload
+                // Step 6: Permissions, SELinux, active marker, MAML lockscreen activation, native live reload
                 report(6, "Фіналізація та оновлення", "Виставлення прав і SELinux...")
                 val marker = ActiveThemeMarker(
                     title = theme.title,
@@ -196,6 +200,16 @@ class RootThemeEngine(
                 val finRes = RootShell.execBlocking(finalizeCmd, timeoutSec = 30)
                 if (!finRes.isSuccess) {
                     throw IllegalStateException("Помилка прав/SELinux: ${finRes.stderr.ifBlank { finRes.stdout }}")
+                }
+
+                if (hasCustomLockscreen) {
+                    report(6, "Фіналізація та оновлення", "Активація MAML екрану блокування...")
+                    MiuiLockscreenBridge.activateMamlLockscreen(
+                        context = context,
+                        lockWallpaperSourcePath = "${BackupManager.THEME_DIR}/lock_wallpaper",
+                    )
+                        .onSuccess { report(6, "Фіналізація та оновлення", it) }
+                        .onFailure { report(6, "Фіналізація та оновлення", "MAML bridge: ${it.message}") }
                 }
 
                 val flagNames = ThemeComponent.collectMiuiFlagNames(selectedComponents)
@@ -260,7 +274,7 @@ class RootThemeEngine(
             cmd.append("rm -f $themeDir/com.android.systemui $themeDir/miui.systemui.plugin; ")
         }
         if (ThemeComponent.LOCKSCREEN in selected) {
-            cmd.append("rm -f $themeDir/lockscreen $themeDir/clock_*; ")
+            cmd.append("rm -f $themeDir/lockscreen $themeDir/clock_* $themeDir/config.config; ")
         }
         if (ThemeComponent.FONTS in selected) {
             cmd.append("rm -f $themeDir/fonts/*; ")
@@ -337,6 +351,7 @@ class RootThemeEngine(
 
     private fun applyWallpapers(
         extractedWallpapers: Map<String, File>,
+        hasCustomLockscreen: Boolean,
         onLog: (String) -> Unit,
     ) {
         val wm = WallpaperManager.getInstance(context)
@@ -353,14 +368,18 @@ class RootThemeEngine(
         }
 
         lockEntry?.value?.let { file ->
-            val bitmap = BitmapFactory.decodeFile(file.absolutePath)
-            if (bitmap != null) {
-                wm.setBitmap(bitmap, null, true, WallpaperManager.FLAG_LOCK)
-                bitmap.recycle()
-                onLog("Шпалери екрану блокування оновлено.")
-            }
             val qSrc = RootShell.shellQuote(file.absolutePath)
             RootShell.execBlocking("cp -f $qSrc ${BackupManager.THEME_DIR}/lock_wallpaper")
+            if (!hasCustomLockscreen) {
+                val bitmap = BitmapFactory.decodeFile(file.absolutePath)
+                if (bitmap != null) {
+                    wm.setBitmap(bitmap, null, true, WallpaperManager.FLAG_LOCK)
+                    bitmap.recycle()
+                    onLog("Шпалери екрану блокування оновлено.")
+                }
+            } else {
+                onLog("Шпалери блокування збережено для MAML lockscreen (без FLAG_LOCK).")
+            }
         }
     }
 
