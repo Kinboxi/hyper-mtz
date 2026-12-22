@@ -21,6 +21,11 @@ jobs:
           java-version: '21'
           cache: gradle
 
+      - name: Accept Android SDK licenses
+        run: |
+          chmod +x gradlew
+          (yes || true) | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
+
       - name: Run unit tests and build APKs
         run: ./gradlew testDebugUnitTest assembleDebug assembleRelease --no-daemon
 
