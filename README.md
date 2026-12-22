@@ -6,6 +6,7 @@
 [![Downloads](https://img.shields.io/github/downloads/Kinboxi/hyper-mtz/total?style=flat-square&color=2ea44f)](https://github.com/Kinboxi/hyper-mtz/releases)
 [![CI](https://img.shields.io/github/actions/workflow/status/Kinboxi/hyper-mtz/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/Kinboxi/hyper-mtz/actions)
 [![License](https://img.shields.io/github/license/Kinboxi/hyper-mtz?style=flat-square)](LICENSE)
+[![Support](https://img.shields.io/badge/Support-Monobank-black?style=flat-square)](https://send.monobank.ua/jar/AWf9tWcYMG)
 ![Android 15](https://img.shields.io/badge/Android-12--15-3ddc84?style=flat-square)
 ![HyperOS 3.0](https://img.shields.io/badge/HyperOS-3.0-ff6900?style=flat-square)
 
@@ -98,6 +99,10 @@ Requires JDK 21 and Android SDK 35 (`platforms;android-35`, `build-tools;35.0.0`
 ```
 
 Optional release signing: place a git-ignored `signing.properties` (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`) in the repository root.
+
+## Support
+
+If HyperMTZ is useful to you, you can support further development via **[Monobank Jar](https://send.monobank.ua/jar/AWf9tWcYMG)** (Visa, Mastercard, Apple Pay, Google Pay).
 
 ## License
 

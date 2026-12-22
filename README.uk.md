@@ -6,6 +6,7 @@
 [![Downloads](https://img.shields.io/github/downloads/Kinboxi/hyper-mtz/total?style=flat-square&color=2ea44f)](https://github.com/Kinboxi/hyper-mtz/releases)
 [![CI](https://img.shields.io/github/actions/workflow/status/Kinboxi/hyper-mtz/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/Kinboxi/hyper-mtz/actions)
 [![License](https://img.shields.io/github/license/Kinboxi/hyper-mtz?style=flat-square)](LICENSE)
+[![Support](https://img.shields.io/badge/Support-Monobank-black?style=flat-square)](https://send.monobank.ua/jar/AWf9tWcYMG)
 
 Відкритий менеджер `.mtz`-тем для **Xiaomi HyperOS 3.0** (Android 15) із Magisk root, нативною активацією MAML-екрану блокування, автоматичними бекапами та тихим вбудованим DRM-захистом для Vector/LSPosed.
 
@@ -54,6 +55,10 @@
 ```bash
 ./gradlew testDebugUnitTest assembleDebug assembleRelease
 ```
+
+## Підтримка
+
+Якщо HyperMTZ став у пригоді, підтримати розробку можна через **[банку Monobank](https://send.monobank.ua/jar/AWf9tWcYMG)** (Visa, Mastercard, Apple Pay, Google Pay).
 
 ## Ліцензія
 
