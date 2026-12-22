@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">HyperMTZ</string>
+    <string name="xposed_description">Silent DRM guard for HyperMTZ themes on HyperOS (android + ThemeManager only, zero notifications).</string>
+</resources>

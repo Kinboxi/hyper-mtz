@@ -1,0 +1,3 @@
+-keep class com.resh.hypermtz.xposed.** { *; }
+-keep class com.resh.hypermtz.root.** { *; }
+-dontwarn de.robv.android.xposed.**
