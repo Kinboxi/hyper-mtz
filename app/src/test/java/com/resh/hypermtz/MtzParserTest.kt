@@ -149,6 +149,19 @@ class MtzParserTest {
     }
 
     @Test
+    fun `parseMtzFile uses fallbackFileName when description xml is missing`() {
+        val tempCopy = tempFolder.newFile("tmp_parse.mtz")
+        writeZip(tempCopy, mapOf("icons" to byteArrayOf(0x50, 0x4B, 0x03, 0x04, 1)))
+        val info = MtzParser.parseMtzFile(
+            file = tempCopy,
+            previewCacheRoot = tempFolder.newFolder("previews"),
+            fallbackFileName = "Super27 Pro.mtz",
+        )
+        assertEquals("Super27 Pro", info.title)
+        assertEquals("Super27 Pro.mtz", info.displayFileName)
+    }
+
+    @Test
     fun `compatibility warning shown for old uiVersion`() {
         assertNotNull(MtzParser.buildCompatibilityWarning(12))
         assertNull(MtzParser.buildCompatibilityWarning(15))

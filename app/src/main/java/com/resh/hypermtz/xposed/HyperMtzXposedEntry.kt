@@ -16,7 +16,7 @@ import java.io.File
 class HyperMtzXposedEntry : IXposedHookLoadPackage {
 
     override fun handleLoadPackage(lpparam: XC_LoadPackage.LoadPackageParam) {
-        if (lpparam.packageName != "android" && lpparam.packageName != "com.android.thememanager") {
+        if (lpparam.packageName !in TARGET_PACKAGES) {
             return
         }
 
@@ -63,6 +63,7 @@ class HyperMtzXposedEntry : IXposedHookLoadPackage {
     private fun isManualResetAllowed(): Boolean = File(ALLOW_RESET_FLAG).exists()
 
     private companion object {
+        val TARGET_PACKAGES = setOf("android", "system", "com.android.thememanager")
         const val ACTIVE_MARKER = "/data/system/theme/.hypermtz_active"
         const val ALLOW_RESET_FLAG = "/data/system/theme/.hypermtz_allow_reset"
     }

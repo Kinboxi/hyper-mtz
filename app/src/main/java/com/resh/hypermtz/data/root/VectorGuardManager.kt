@@ -20,7 +20,7 @@ data class VectorGuardStatus(
 object VectorGuardManager {
 
     private const val VECTOR_CLI = "/data/adb/lspd/cli"
-    private val REQUIRED_SCOPES = listOf("android", "com.android.thememanager")
+    private val REQUIRED_SCOPES = listOf("system", "com.android.thememanager")
     private const val MODULE_PKG = BuildConfig.APPLICATION_ID
 
     suspend fun checkStatus(): VectorGuardStatus = withContext(Dispatchers.IO) {

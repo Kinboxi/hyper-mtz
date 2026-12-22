@@ -1,81 +1,50 @@
 # HyperMTZ
 
-**Clean, reliable `.mtz` theme manager for Xiaomi HyperOS 3.0 (Android 15)** — built with Kotlin, Jetpack Compose, Magisk root, and a silent built-in Vector/LSPosed DRM guard.
+Minimal `.mtz` theme installer for **Xiaomi HyperOS 3.0** (Android 15) with Magisk root and a silent built-in Vector/LSPosed DRM guard.
 
-No Shizuku. No ThemeManager APK replacement. No spam notifications. No leftover `mtzstudio-*.mtz` copies.
+No Shizuku. No ThemeManager APK replacement. No background notifications. No leftover `mtzstudio-*.mtz` copies.
 
----
+## Download
 
-## Український огляд
+Get the latest APK from **[GitHub Releases](https://github.com/Kinboxi/hyper-mtz/releases)**.
 
-**HyperMTZ** — власний менеджер `.mtz` тем для HyperOS 3.0 (`OS3.0.5.0+`, Android 15), який дозволяє:
+## Tested On
 
-- **Відкривати й переглядати `.mtz` теми** прямо з `/sdcard/MIUI/theme/` або через системний вибір файлів (Telegram / Downloads) без створення сміттєвих копій.
-- **Застосовувати теми цілком або вибірково**: іконки, статус-бар і шторка, екран блокування, шрифти (з автогенерацією HyperOS симлінків), шпалери, бут-анімація, AOD, лаунчер і системні додатки.
-- **Живе оновлення без перезавантаження**: нативний виклик `MiuiConfiguration.sendThemeConfigurationChangeMsg(flags)` через `app_process`.
-- **Автоматичні бекапи й відкат в 1 клік**: захищений `initial_baseline.tar` + ротація останніх 5 автобекапів у `/data/adb/hypermtz-backups/` + чистий скид на стандартну тему HyperOS.
-- **Тихий вбудований захист у Vector (LSPosed)**: один APK містить і додаток, і мінімальний Xposed-хук (тільки `android` та `com.android.thememanager`), який блокує DRM-скидання тем через 24 години — без жодних сповіщень у шторці.
+- **Poco F5 Pro (`mondrian_global`)** — HyperOS `OS3.0.5.0.VMNMIXM`, Android 15 (SDK 35), Magisk + Vector v2.2 (API 102)
+- Verified with `Super27 Pro.mtz` (full apply, font symlinks, permissions/SELinux, live reload, Vector DRM guard, backups).
 
----
+## What It Does
 
-## Architecture
+- Parses `.mtz` files directly from `/sdcard/MIUI/theme/` or via the Android file picker (Zip-Slip guard + `description.xml` parsing + lazy preview caching).
+- Applies themes **in full or selectively** (icons, status bar, lockscreen, fonts with HyperOS symlinks, wallpapers, boot animation, AOD, launcher, system apps).
+- Triggers **live reload** via HyperOS's native `MiuiConfiguration.sendThemeConfigurationChangeMsg(flags)` (`app_process` as root — no `killall`).
+- Keeps **automatic backups** in `/data/adb/hypermtz-backups/` (`initial_baseline.tar` + last 5 auto-backups) with 1-tap restore and clean reset to stock.
+- Includes a **silent Vector/LSPosed DRM guard** (~60 lines, scoped only to `system` / `android` and `com.android.thememanager`) so HyperOS does not revert applied themes after 24 hours.
 
-```mermaid
-flowchart TD
-    UI["Jetpack Compose UI (Material 3)<br/>Themes · Backups · System"]
-    Parser["MtzParser & Validator<br/>ZIP integrity · Zip-Slip guard · description.xml · lazy previews"]
-    Engine["RootThemeEngine (su)<br/>Atomic staging · Selective copy · Font symlinks · chown/chcon"]
-    Backup["BackupManager<br/>/data/adb/hypermtz-backups/*.tar (baseline + auto + manual)"]
-    Reload["ThemeReloadMain (app_process + root)<br/>MiuiConfiguration.sendThemeConfigurationChangeMsg(flags)"]
-    Xposed["HyperMtzXposedEntry (Vector, 2 scopes)<br/>android + com.android.thememanager<br/>DrmManager -> DRM_SUCCESS"]
+## Install
 
-    UI --> Parser
-    UI --> Engine
-    UI --> Backup
-    Engine --> Backup
-    Engine --> Reload
-    Engine -. ".hypermtz_active marker" .-> Xposed
-```
+1. Install `HyperMTZ-v1.0.0.apk` from [Releases](https://github.com/Kinboxi/hyper-mtz/releases).
+2. Grant root access in Magisk.
+3. Tap **«Увімкнути захист у Vector»** on the **Themes** or **System** tab.
+4. Reboot **once** so Vector loads the hook into `system_server`.
+5. Put `.mtz` files in `/sdcard/MIUI/theme/` or pick any `.mtz` via **«Відкрити .mtz»**.
 
-## Features
+## Known Notes
 
-- **Safe `.mtz` parsing**: ZIP magic validation, strict Zip-Slip protection (`..`, leading `/`, NUL bytes), CDATA/localized `description.xml` parsing, `uiVersion` compatibility warnings.
-- **Selective component application**: choose exactly which modules to apply (`icons`, `statusbar`, `lockscreen`, `fonts`, `wallpaper`, `bootanimation`, `aod`, `launcher`, `system_apps`).
-- **Atomic staging & rollback**: extracts only selected entries to `/data/local/tmp/hypermtz_stage/` (always cleaned up in `finally`), validates nested ZIP overlays, fixes exact `system_theme:system_theme` ownership and `u:object_r:theme_data_file:s0` SELinux context.
-- **Silent DRM guard**: hooks `miui.drm.DrmManager` (`isLegal`, `isPermanentRights`, `isRightsFileLegal`) and prevents background `ThemeRuntimeManager.restoreDefault/resetDefault` rollbacks while a HyperMTZ theme is active.
-- **1-tap Vector integration**: detects and configures Vector (`zygisk_vector`) via `/data/adb/lspd/cli` with exact scopes `android/0` and `com.android.thememanager/0`.
+- UI is currently in **Ukrainian** (contributions for English localization are welcome).
+- Boot animation changes always require a device reboot.
+- Requires Magisk (or compatible `su`). Without Vector/LSPosed, themes still apply but HyperOS may revert them after 24 hours.
 
-## Requirements
+## Build From Source
 
-- Xiaomi / POCO device running **HyperOS 3.0** (Android 15 / SDK 35; `minSdk = 31` for older HyperOS/MIUI builds).
-- **Magisk** (or compatible `su` root manager).
-- **Vector (JingMatrix)** / **LSPosed** (API 82+ compatible) for the silent 24-hour DRM guard.
-
-## Build
+Requires JDK 21 and Android SDK 35 (`platforms;android-35`, `build-tools;35.0.0`).
 
 ```bash
 ./gradlew testDebugUnitTest assembleDebug assembleRelease
 ```
 
-Requirements for building locally:
-- JDK 21 (configured via `JAVA_HOME` or `org.gradle.java.home`)
-- Android SDK 35 (`platforms;android-35`, `build-tools;35.0.0`)
-
-## Installation
-
-1. Install the APK (`app-debug.apk` or signed release APK).
-2. Grant root access when prompted.
-3. Open **System** (or the status card on **Themes**) and tap **«Увімкнути захист у Vector»** — this enables the built-in module for `android` and `com.android.thememanager`.
-4. Reboot **once** so Vector loads the DRM guard hooks into `system_server`.
-5. Place `.mtz` files in `/sdcard/MIUI/theme/` or open any `.mtz` via the **«Відкрити .mtz»** button.
-
-## Support the Project
-
-If HyperMTZ saved you time or made your HyperOS setup cleaner, you can support future development:
-
-- **Buy Me a Coffee:** _coming soon — link will be added here_
-- **Star this repo** and open an issue with your HyperOS version if you find a bug!
+Optional release signing: place a local `signing.properties` (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`) in the project root (git-ignored).
 
 ## License
 
-[MIT License](LICENSE) © 2026 KinoResh
+[MIT](LICENSE) © 2026 KinoResh

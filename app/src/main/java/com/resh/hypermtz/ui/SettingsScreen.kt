@@ -85,7 +85,7 @@ fun SettingsScreen(
                             InfoRow(
                                 "Scope",
                                 if (vector.scopesConfigured) {
-                                    "android + thememanager"
+                                    "system + thememanager"
                                 } else {
                                     "Бракує: ${vector.missingScopes.joinToString()}"
                                 },

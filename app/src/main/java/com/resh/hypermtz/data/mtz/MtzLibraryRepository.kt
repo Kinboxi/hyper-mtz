@@ -28,7 +28,7 @@ class MtzLibraryRepository(private val context: Context) {
             val file = File(path)
             try {
                 val info = withReadableFile(file) { readable ->
-                    MtzParser.parseMtzFile(readable, previewCacheRoot)
+                    MtzParser.parseMtzFile(readable, previewCacheRoot, fallbackFileName = file.name)
                 }
                 themes.add(info.copy(filePath = path, displayFileName = file.name))
             } catch (t: Throwable) {

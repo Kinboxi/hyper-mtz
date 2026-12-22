@@ -86,8 +86,8 @@ object MtzParser {
         return try {
             val factory = DocumentBuilderFactory.newInstance().apply {
                 isNamespaceAware = false
-                isXIncludeAware = false
-                isExpandEntityReferences = false
+                runCatching { isXIncludeAware = false }
+                runCatching { isExpandEntityReferences = false }
                 runCatching { setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true) }
                 runCatching { setFeature("http://apache.org/xml/features/disallow-doctype-decl", true) }
                 runCatching { setFeature("http://xml.org/sax/features/external-general-entities", false) }
@@ -157,12 +157,16 @@ object MtzParser {
      * Parses and validates an .mtz archive and lazily extracts preview images to previewCacheRoot/<sha256>/.
      * Never writes to /sdcard/MIUI/theme/.
      */
-    fun parseMtzFile(file: File, previewCacheRoot: File): MtzThemeInfo {
+    fun parseMtzFile(
+        file: File,
+        previewCacheRoot: File,
+        fallbackFileName: String = file.name,
+    ): MtzThemeInfo {
         if (!file.exists() || !file.isFile) {
-            throw InvalidMtzException("Файл не знайдено: ${file.name}")
+            throw InvalidMtzException("Файл не знайдено: $fallbackFileName")
         }
         if (!hasZipMagic(file)) {
-            throw InvalidMtzException("Файл «${file.name}» не є коректним ZIP/MTZ архівом.")
+            throw InvalidMtzException("Файл «$fallbackFileName» не є коректним ZIP/MTZ архівом.")
         }
 
         val sha256 = computeSha256(file)
@@ -205,11 +209,11 @@ object MtzParser {
                 val sortedPreviews = previewEntries.sortedWith(previewComparator)
                 val extractedPreviews = extractPreviewsLazily(zip, sortedPreviews, previewDir)
 
-                val fallbackTitle = file.nameWithoutExtension
+                val fallbackTitle = fallbackFileName.substringBeforeLast('.').ifBlank { fallbackFileName }
                 return MtzThemeInfo(
                     id = sha256.take(16),
                     filePath = file.absolutePath,
-                    displayFileName = file.name,
+                    displayFileName = fallbackFileName,
                     title = desc.title ?: fallbackTitle,
                     author = desc.author ?: desc.designer ?: "Невідомий автор",
                     designer = desc.designer ?: desc.author ?: "",
