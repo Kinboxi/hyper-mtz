@@ -106,6 +106,17 @@
     <string name="settings_reboot_dialog_title">Перезагрузить телефон?</string>
     <string name="settings_reboot_dialog_text">Требуется один раз после включения защиты Vector или смены бут-анимации.</string>
     <string name="settings_reboot_confirm">Перезагрузить</string>
+    <string name="settings_language_title">Язык</string>
+    <string name="settings_language_system">Системный</string>
+    <string name="settings_updates_title">Обновления</string>
+    <string name="settings_updates_current">Текущая версия</string>
+    <string name="settings_updates_auto">Автопроверка при запуске</string>
+    <string name="settings_updates_check_btn">Проверить обновления</string>
+    <string name="settings_updates_checking">Проверка релизов на GitHub…</string>
+    <string name="settings_updates_up_to_date">У вас последняя версия (v%1$s).</string>
+    <string name="settings_updates_available">Доступно обновление: v%1$s</string>
+    <string name="settings_updates_download_btn">Скачать v%1$s</string>
+    <string name="settings_updates_error">Ошибка проверки обновлений: %1$s</string>
 
     <!-- ViewModel notices & errors -->
     <string name="vm_import_error">Ошибка импорта .mtz</string>

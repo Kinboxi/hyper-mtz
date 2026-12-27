@@ -26,6 +26,27 @@ jobs:
           chmod +x gradlew
           (yes || true) | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
 
+      - name: Configure release signing (if secrets set)
+        id: signing
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            printf '%s' "$KEYSTORE_BASE64" | base64 -d > release.jks
+            cat <<EOF > signing.properties
+          storeFile=../release.jks
+          storePassword=$KEYSTORE_PASSWORD
+          keyAlias=$KEY_ALIAS
+          keyPassword=$KEY_PASSWORD
+          EOF
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Run unit tests and build APKs
         run: ./gradlew testDebugUnitTest assembleDebug assembleRelease --no-daemon
 
@@ -35,7 +56,15 @@ jobs:
           name: HyperMTZ-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
 
+      - name: Upload signed release APK
+        if: steps.signing.outputs.signed == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: HyperMTZ-release-apk
+          path: app/build/outputs/apk/release/app-release.apk
+
       - name: Upload unsigned release APK
+        if: steps.signing.outputs.signed != 'true'
         uses: actions/upload-artifact@v4
         with:
           name: HyperMTZ-release-unsigned-apk

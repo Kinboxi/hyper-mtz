@@ -106,6 +106,17 @@
     <string name="settings_reboot_dialog_title">Перезавантажити телефон?</string>
     <string name="settings_reboot_dialog_text">Потрібно після ввімкнення Vector-захисту або зміни бут-анімації.</string>
     <string name="settings_reboot_confirm">Перезавантажити</string>
+    <string name="settings_language_title">Мова</string>
+    <string name="settings_language_system">Системна</string>
+    <string name="settings_updates_title">Оновлення</string>
+    <string name="settings_updates_current">Поточна версія</string>
+    <string name="settings_updates_auto">Автоперевірка при запуску</string>
+    <string name="settings_updates_check_btn">Перевірити оновлення</string>
+    <string name="settings_updates_checking">Перевірка релізів на GitHub…</string>
+    <string name="settings_updates_up_to_date">У вас остання версія (v%1$s).</string>
+    <string name="settings_updates_available">Доступне оновлення: v%1$s</string>
+    <string name="settings_updates_download_btn">Завантажити v%1$s</string>
+    <string name="settings_updates_error">Помилка перевірки оновлень: %1$s</string>
 
     <!-- ViewModel notices & errors -->
     <string name="vm_import_error">Помилка імпорту .mtz</string>

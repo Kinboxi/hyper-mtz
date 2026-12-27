@@ -134,6 +134,8 @@ private fun HyperMtzRoot(vm: HyperMtzViewModel = viewModel()) {
                     onReloadResources = vm::reloadResources,
                     onClearCache = vm::clearCache,
                     onReboot = vm::rebootDevice,
+                    onToggleAutoUpdate = vm::setAutoUpdateCheck,
+                    onCheckUpdates = { vm.checkForUpdates(silent = false) },
                 )
             }
         }

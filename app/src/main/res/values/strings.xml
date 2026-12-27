@@ -106,6 +106,17 @@
     <string name="settings_reboot_dialog_title">Reboot device?</string>
     <string name="settings_reboot_dialog_text">Required once after enabling Vector guard or changing the boot animation.</string>
     <string name="settings_reboot_confirm">Reboot</string>
+    <string name="settings_language_title">Language</string>
+    <string name="settings_language_system">System</string>
+    <string name="settings_updates_title">Updates</string>
+    <string name="settings_updates_current">Current version</string>
+    <string name="settings_updates_auto">Auto-check on startup</string>
+    <string name="settings_updates_check_btn">Check for updates</string>
+    <string name="settings_updates_checking">Checking GitHub releases…</string>
+    <string name="settings_updates_up_to_date">You are on the latest version (v%1$s).</string>
+    <string name="settings_updates_available">New version available: v%1$s</string>
+    <string name="settings_updates_download_btn">Download v%1$s</string>
+    <string name="settings_updates_error">Update check failed: %1$s</string>
 
     <!-- ViewModel notices & errors -->
     <string name="vm_import_error">Failed to import .mtz</string>

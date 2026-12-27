@@ -1,9 +1,11 @@
 package com.resh.hypermtz.ui
 
 import android.app.Application
+import android.content.Context
 import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.resh.hypermtz.BuildConfig
 import com.resh.hypermtz.R
 import com.resh.hypermtz.data.mtz.MtzLibraryRepository
 import com.resh.hypermtz.data.mtz.MtzThemeInfo
@@ -16,6 +18,8 @@ import com.resh.hypermtz.data.root.RootThemeEngine
 import com.resh.hypermtz.data.root.SystemHealth
 import com.resh.hypermtz.data.root.VectorGuardManager
 import com.resh.hypermtz.data.root.VectorGuardStatus
+import com.resh.hypermtz.data.update.AppUpdateChecker
+import com.resh.hypermtz.data.update.UpdateInfo
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -35,19 +39,28 @@ data class HyperMtzUiState(
     val operationLogs: List<String> = emptyList(),
     val message: String? = null,
     val error: String? = null,
+    val autoUpdateCheck: Boolean = true,
+    val isCheckingUpdate: Boolean = false,
+    val updateInfo: UpdateInfo? = null,
 )
 
 class HyperMtzViewModel(application: Application) : AndroidViewModel(application) {
 
+    private val prefs = application.getSharedPreferences("hypermtz_prefs", Context.MODE_PRIVATE)
     private val repository = MtzLibraryRepository(application)
     private val engine = RootThemeEngine(application, repository)
     private val apkPath: String = application.applicationInfo.sourceDir
 
-    private val _state = MutableStateFlow(HyperMtzUiState())
+    private val _state = MutableStateFlow(
+        HyperMtzUiState(autoUpdateCheck = prefs.getBoolean(KEY_AUTO_UPDATE, true)),
+    )
     val state: StateFlow<HyperMtzUiState> = _state.asStateFlow()
 
     init {
         refreshAll()
+        if (_state.value.autoUpdateCheck) {
+            checkForUpdates(silent = true)
+        }
     }
 
     fun refreshAll() {
@@ -255,7 +268,49 @@ class HyperMtzViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
+    fun setAutoUpdateCheck(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_AUTO_UPDATE, enabled).apply()
+        _state.update { it.copy(autoUpdateCheck = enabled) }
+    }
+
+    fun checkForUpdates(silent: Boolean = false) {
+        if (_state.value.isCheckingUpdate) return
+        viewModelScope.launch {
+            _state.update { it.copy(isCheckingUpdate = true) }
+            AppUpdateChecker.checkLatestRelease(BuildConfig.VERSION_NAME)
+                .onSuccess { info ->
+                    _state.update {
+                        it.copy(
+                            isCheckingUpdate = false,
+                            updateInfo = info,
+                            message = if (!silent && !info.hasUpdate) {
+                                str(R.string.settings_updates_up_to_date, BuildConfig.VERSION_NAME)
+                            } else {
+                                it.message
+                            },
+                        )
+                    }
+                }
+                .onFailure { err ->
+                    _state.update {
+                        it.copy(
+                            isCheckingUpdate = false,
+                            error = if (!silent) {
+                                str(R.string.settings_updates_error, err.message ?: "network")
+                            } else {
+                                it.error
+                            },
+                        )
+                    }
+                }
+        }
+    }
+
     fun clearNotices() {
         _state.update { it.copy(message = null, error = null) }
+    }
+
+    companion object {
+        private const val KEY_AUTO_UPDATE = "auto_update_check"
     }
 }
