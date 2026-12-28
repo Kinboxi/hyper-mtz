@@ -7,6 +7,9 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.resh.hypermtz.BuildConfig
 import com.resh.hypermtz.R
+import com.resh.hypermtz.data.iconpack.IconPackApplyOptions
+import com.resh.hypermtz.data.iconpack.IconPackInfo
+import com.resh.hypermtz.data.iconpack.IconPackRepository
 import com.resh.hypermtz.data.mtz.MtzLibraryRepository
 import com.resh.hypermtz.data.mtz.MtzThemeInfo
 import com.resh.hypermtz.data.mtz.ThemeComponent
@@ -30,11 +33,13 @@ data class HyperMtzUiState(
     val isLoading: Boolean = false,
     val isBusy: Boolean = false,
     val themes: List<MtzThemeInfo> = emptyList(),
+    val iconPacks: List<IconPackInfo> = emptyList(),
     val parseErrors: List<String> = emptyList(),
     val backups: List<BackupSnapshot> = emptyList(),
     val systemHealth: SystemHealth? = null,
     val vectorGuard: VectorGuardStatus? = null,
     val selectedTheme: MtzThemeInfo? = null,
+    val selectedIconPack: IconPackInfo? = null,
     val applyProgress: ApplyProgress? = null,
     val operationLogs: List<String> = emptyList(),
     val message: String? = null,
@@ -48,6 +53,7 @@ class HyperMtzViewModel(application: Application) : AndroidViewModel(application
 
     private val prefs = application.getSharedPreferences("hypermtz_prefs", Context.MODE_PRIVATE)
     private val repository = MtzLibraryRepository(application)
+    private val iconPackRepository = IconPackRepository(application)
     private val engine = RootThemeEngine(application, repository)
     private val apkPath: String = application.applicationInfo.sourceDir
 
@@ -69,17 +75,78 @@ class HyperMtzViewModel(application: Application) : AndroidViewModel(application
             val health = engine.getSystemHealth()
             val vector = if (health.hasRoot) VectorGuardManager.checkStatus() else null
             val library = repository.loadLibrary()
+            val iconPacks = iconPackRepository.loadInstalledIconPacks()
             val backups = if (health.hasRoot) BackupManager.listBackups() else emptyList()
 
             _state.update {
                 it.copy(
                     isLoading = false,
                     themes = library.themes,
+                    iconPacks = iconPacks,
                     parseErrors = library.errors,
                     backups = backups,
                     systemHealth = health,
                     vectorGuard = vector,
                 )
+            }
+        }
+    }
+
+    fun openIconPack(pack: IconPackInfo) {
+        _state.update {
+            it.copy(
+                selectedIconPack = pack,
+                applyProgress = null,
+                operationLogs = emptyList(),
+                error = null,
+                message = null,
+            )
+        }
+    }
+
+    fun closeIconPackDetail() {
+        if (_state.value.isBusy) return
+        _state.update { it.copy(selectedIconPack = null, applyProgress = null) }
+    }
+
+    fun applyIconPack(pack: IconPackInfo, options: IconPackApplyOptions) {
+        viewModelScope.launch {
+            _state.update {
+                it.copy(
+                    isBusy = true,
+                    applyProgress = ApplyProgress(0, 4, str(R.string.vm_preparing)),
+                    operationLogs = emptyList(),
+                    error = null,
+                    message = null,
+                )
+            }
+            val result = engine.applyIconPack(pack, options, iconPackRepository, apkPath) { progress ->
+                _state.update { current ->
+                    val updatedLogs = if (progress.logLine != null) {
+                        current.operationLogs + progress.logLine
+                    } else {
+                        current.operationLogs
+                    }
+                    current.copy(applyProgress = progress, operationLogs = updatedLogs)
+                }
+            }
+            result.onSuccess { buildResult ->
+                _state.update {
+                    it.copy(
+                        isBusy = false,
+                        message = str(R.string.vm_iconpack_apply_success, pack.label, buildResult.totalWritten),
+                    )
+                }
+                refreshAll()
+            }.onFailure { err ->
+                val msg = err.message ?: str(R.string.vm_iconpack_apply_error)
+                _state.update {
+                    it.copy(
+                        isBusy = false,
+                        error = msg,
+                        operationLogs = it.operationLogs + str(R.string.vm_log_error_prefix, msg),
+                    )
+                }
             }
         }
     }
@@ -257,7 +324,7 @@ class HyperMtzViewModel(application: Application) : AndroidViewModel(application
     }
 
     fun clearCache() {
-        val freed = repository.clearCache()
+        val freed = repository.clearCache() + iconPackRepository.clearPreviewCache()
         _state.update { it.copy(message = str(R.string.vm_cache_cleared, BackupManager.formatBytes(freed))) }
         refreshAll()
     }

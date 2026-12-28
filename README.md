@@ -33,6 +33,7 @@ No Shizuku. No ThemeManager APK replacement. No background notifications. No lef
 
 ## Features
 
+- **Google Play Icon Packs (1-tap apply)** — automatically discovers installed Play Store icon packs, previews matched app icons, optionally masks unthemed apps, builds a HyperOS `icons` module, and applies it directly to the stock HyperOS launcher without touching your lock screen, fonts, or status bar.
 - **Selective or full apply** — pick icons, status bar/control center, lock screen, fonts (with HyperOS symlinks), wallpapers, boot animation, AOD, launcher, or system app overlays individually.
 - **Native HyperOS 3.0 MAML lockscreen activation** — switches lock wallpaper mode to `maml` via `MiuiWallPaperControllerService` so custom lock screens actually appear instead of falling back to `classic_max`.
 - **Silent DRM guard (Vector/LSPosed)** — scoped only to `system` (`android`) and `com.android.thememanager`, with zero notifications or background services.

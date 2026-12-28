@@ -118,6 +118,8 @@ data class ActiveThemeMarker(
     val sha256: String,
     val appliedAtMs: Long,
     val components: List<String>,
+    val iconPackPackage: String? = null,
+    val iconPackTitle: String? = null,
 ) {
     fun toJson(): String {
         val obj = JSONObject()
@@ -129,6 +131,8 @@ data class ActiveThemeMarker(
         val arr = JSONArray()
         components.forEach { arr.put(it) }
         obj.put("components", arr)
+        if (!iconPackPackage.isNullOrBlank()) obj.put("iconPackPackage", iconPackPackage)
+        if (!iconPackTitle.isNullOrBlank()) obj.put("iconPackTitle", iconPackTitle)
         return obj.toString(2)
     }
 
@@ -145,6 +149,8 @@ data class ActiveThemeMarker(
                     sha256 = obj.optString("sha256", ""),
                     appliedAtMs = obj.optLong("appliedAtMs", 0L),
                     components = components,
+                    iconPackPackage = obj.optString("iconPackPackage", "").takeIf { it.isNotBlank() },
+                    iconPackTitle = obj.optString("iconPackTitle", "").takeIf { it.isNotBlank() },
                 )
             } catch (_: Throwable) {
                 null

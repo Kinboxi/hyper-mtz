@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Backup
+import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Icon
@@ -32,6 +33,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.resh.hypermtz.ui.BackupsScreen
 import com.resh.hypermtz.ui.HyperMtzViewModel
+import com.resh.hypermtz.ui.IconPacksScreen
 import com.resh.hypermtz.ui.SettingsScreen
 import com.resh.hypermtz.ui.ThemeDetailScreen
 import com.resh.hypermtz.ui.ThemesScreen
@@ -100,12 +102,18 @@ private fun HyperMtzRoot(vm: HyperMtzViewModel = viewModel()) {
                 NavigationBarItem(
                     selected = currentTab == 1,
                     onClick = { currentTab = 1 },
-                    icon = { Icon(Icons.Outlined.Backup, contentDescription = null) },
-                    label = { Text(stringResource(R.string.nav_backups)) },
+                    icon = { Icon(Icons.Outlined.GridView, contentDescription = null) },
+                    label = { Text(stringResource(R.string.nav_icons)) },
                 )
                 NavigationBarItem(
                     selected = currentTab == 2,
                     onClick = { currentTab = 2 },
+                    icon = { Icon(Icons.Outlined.Backup, contentDescription = null) },
+                    label = { Text(stringResource(R.string.nav_backups)) },
+                )
+                NavigationBarItem(
+                    selected = currentTab == 3,
+                    onClick = { currentTab = 3 },
                     icon = { Icon(Icons.Outlined.Settings, contentDescription = null) },
                     label = { Text(stringResource(R.string.nav_system)) },
                 )
@@ -121,14 +129,22 @@ private fun HyperMtzRoot(vm: HyperMtzViewModel = viewModel()) {
                     onOpenTheme = vm::openTheme,
                     onEnableVectorGuard = vm::enableVectorGuard,
                 )
-                1 -> BackupsScreen(
+                1 -> IconPacksScreen(
+                    state = state,
+                    onRefresh = vm::refreshAll,
+                    onOpenIconPack = vm::openIconPack,
+                    onDismissIconPack = vm::closeIconPackDetail,
+                    onApplyIconPack = vm::applyIconPack,
+                    onEnableVectorGuard = vm::enableVectorGuard,
+                )
+                2 -> BackupsScreen(
                     state = state,
                     onCreateBackup = vm::createManualBackup,
                     onRestoreBackup = vm::restoreBackup,
                     onDeleteBackup = vm::deleteBackup,
                     onResetToDefault = vm::resetToDefault,
                 )
-                2 -> SettingsScreen(
+                3 -> SettingsScreen(
                     state = state,
                     onEnableVectorGuard = vm::enableVectorGuard,
                     onReloadResources = vm::reloadResources,

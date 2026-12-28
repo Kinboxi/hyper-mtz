@@ -5,6 +5,7 @@
 
     <!-- Bottom navigation -->
     <string name="nav_themes">Теми</string>
+    <string name="nav_icons">Іконки</string>
     <string name="nav_backups">Бекапи</string>
     <string name="nav_system">Система</string>
 
@@ -210,4 +211,30 @@
     <string name="maml_err_bind">Не вдалося підключитися до MiuiWallPaperControllerService</string>
     <string name="maml_err_write">Помилка запису MAML-шпалер: %1$s</string>
     <string name="maml_log_activated">MAML lockscreen активовано (targets=%1$d, removed=%2$d).</string>
+
+    <!-- Play Store Icon Packs -->
+    <string name="iconpacks_title">Іконпаки</string>
+    <string name="iconpacks_detected_count">Знайдено іконпаків: %1$d</string>
+    <string name="iconpacks_active_label">Активний іконпак: %1$s</string>
+    <string name="iconpacks_banner_subtitle">Застосовуйте будь-які іконпаки з Google Play прямо на стоковий лаунчер HyperOS.</string>
+    <string name="iconpacks_search_hint">Пошук іконпаків…</string>
+    <string name="iconpacks_search_empty">Нічого не знайдено за запитом «%1$s».</string>
+    <string name="iconpacks_empty_title">Немає встановлених іконпаків</string>
+    <string name="iconpacks_empty_hint">Встановіть будь-який іконпак із Google Play (наприклад, Arcticons, Whicons, Delta) і натисніть Оновити.</string>
+    <string name="iconpacks_browse_play_store">Відкрити Play Store</string>
+    <string name="iconpacks_card_meta">v%1$s · %2$d іконок</string>
+    <string name="iconpacks_matched_apps">Підібрано для %1$d / %2$d додатків</string>
+    <string name="iconpacks_mask_unthemed_title">Маска для решти додатків</string>
+    <string name="iconpacks_mask_unthemed_desc">Оформити непокриті додатки за допомогою фону та маски цього іконпака.</string>
+    <string name="iconpacks_safe_mix_note">Оновлюються лише системні іконки — екран блокування, статус-бар, шрифти та шпалери залишаться без змін. Перед цим створюється автобекап.</string>
+    <string name="iconpacks_apply_btn">Застосувати іконпак</string>
+    <string name="iconpacks_reapply_btn">Застосувати повторно</string>
+    <string name="iconpack_backup_before">Перед іконпаком «%1$s»</string>
+    <string name="iconpack_step_build">Збірка модуля іконок</string>
+    <string name="iconpack_log_building">Експорт іконок із «%1$s»…</string>
+    <string name="iconpack_step_install">Встановлення іконок</string>
+    <string name="iconpack_log_installing">Запис /data/system/theme/icons…</string>
+    <string name="iconpack_log_done">Іконпак «%1$s» застосовано (%2$d іконок).</string>
+    <string name="vm_iconpack_apply_success">Іконпак «%1$s» застосовано (%2$d іконок)!</string>
+    <string name="vm_iconpack_apply_error">Не вдалося застосувати іконпак</string>
 </resources>

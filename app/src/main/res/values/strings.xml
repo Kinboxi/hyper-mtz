@@ -5,6 +5,7 @@
 
     <!-- Bottom navigation -->
     <string name="nav_themes">Themes</string>
+    <string name="nav_icons">Icons</string>
     <string name="nav_backups">Backups</string>
     <string name="nav_system">System</string>
 
@@ -210,4 +211,30 @@
     <string name="maml_err_bind">Could not bind to MiuiWallPaperControllerService</string>
     <string name="maml_err_write">Failed to write MAML wallpaper: %1$s</string>
     <string name="maml_log_activated">MAML lockscreen activated (targets=%1$d, removed=%2$d).</string>
+
+    <!-- Play Store Icon Packs -->
+    <string name="iconpacks_title">Icon Packs</string>
+    <string name="iconpacks_detected_count">%1$d icon packs found</string>
+    <string name="iconpacks_active_label">Active icon pack: %1$s</string>
+    <string name="iconpacks_banner_subtitle">Apply any Google Play icon pack directly to the stock HyperOS launcher.</string>
+    <string name="iconpacks_search_hint">Search icon packs…</string>
+    <string name="iconpacks_search_empty">No icon packs match “%1$s”.</string>
+    <string name="iconpacks_empty_title">No icon packs installed</string>
+    <string name="iconpacks_empty_hint">Install any icon pack from Google Play (e.g. Arcticons, Whicons, Delta) and tap Refresh.</string>
+    <string name="iconpacks_browse_play_store">Browse Play Store</string>
+    <string name="iconpacks_card_meta">v%1$s · %2$d icons</string>
+    <string name="iconpacks_matched_apps">%1$d / %2$d installed apps matched</string>
+    <string name="iconpacks_mask_unthemed_title">Mask unthemed apps</string>
+    <string name="iconpacks_mask_unthemed_desc">Wrap remaining apps using this icon pack’s background and shape mask.</string>
+    <string name="iconpacks_safe_mix_note">Only system icons are updated — your lock screen, status bar, fonts, and wallpapers stay untouched. An auto-backup is created first.</string>
+    <string name="iconpacks_apply_btn">Apply icon pack</string>
+    <string name="iconpacks_reapply_btn">Reapply icon pack</string>
+    <string name="iconpack_backup_before">Before icon pack “%1$s”</string>
+    <string name="iconpack_step_build">Building icons module</string>
+    <string name="iconpack_log_building">Exporting icons from “%1$s”…</string>
+    <string name="iconpack_step_install">Installing icons</string>
+    <string name="iconpack_log_installing">Writing /data/system/theme/icons…</string>
+    <string name="iconpack_log_done">Icon pack “%1$s” applied (%2$d icons).</string>
+    <string name="vm_iconpack_apply_success">Icon pack “%1$s” applied (%2$d icons)!</string>
+    <string name="vm_iconpack_apply_error">Failed to apply icon pack</string>
 </resources>

@@ -5,6 +5,10 @@ import android.content.Context
 import android.graphics.BitmapFactory
 import android.os.Build
 import com.resh.hypermtz.R
+import com.resh.hypermtz.data.iconpack.IconPackApplyOptions
+import com.resh.hypermtz.data.iconpack.IconPackBuildResult
+import com.resh.hypermtz.data.iconpack.IconPackInfo
+import com.resh.hypermtz.data.iconpack.IconPackRepository
 import com.resh.hypermtz.data.mtz.ActiveThemeMarker
 import com.resh.hypermtz.data.mtz.MtzLibraryRepository
 import com.resh.hypermtz.data.mtz.MtzParser
@@ -196,6 +200,8 @@ class RootThemeEngine(
                 // Step 6: Permissions, SELinux, active marker, MAML lockscreen activation, native live reload
                 val stepFinalize = context.getString(R.string.engine_step_finalize)
                 report(6, stepFinalize, context.getString(R.string.engine_log_permissions))
+                val previousMarker = readActiveTheme()
+                val keepIconPack = ThemeComponent.ICONS !in selectedComponents
                 val marker = ActiveThemeMarker(
                     title = theme.title,
                     author = theme.author,
@@ -203,6 +209,8 @@ class RootThemeEngine(
                     sha256 = theme.sha256,
                     appliedAtMs = System.currentTimeMillis(),
                     components = selectedComponents.map { it.id }.sorted(),
+                    iconPackPackage = if (keepIconPack) previousMarker?.iconPackPackage else null,
+                    iconPackTitle = if (keepIconPack) previousMarker?.iconPackTitle else null,
                 )
                 val finalizeCmd = buildString {
                     append("set -e; ")
@@ -236,6 +244,119 @@ class RootThemeEngine(
                 } else {
                     report(6, stepDone, context.getString(R.string.engine_log_done, theme.title))
                 }
+            } finally {
+                appStageDir.deleteRecursively()
+                RootShell.execBlocking("rm -rf $rootStageDir")
+            }
+        }
+    }
+
+    suspend fun applyIconPack(
+        pack: IconPackInfo,
+        options: IconPackApplyOptions,
+        iconPackRepository: IconPackRepository,
+        apkPath: String,
+        onProgress: (ApplyProgress) -> Unit,
+    ): Result<IconPackBuildResult> = withContext(Dispatchers.IO) {
+        val totalSteps = 4
+        fun report(step: Int, title: String, line: String? = null) {
+            onProgress(ApplyProgress(step, totalSteps, title, line))
+        }
+
+        runCatching {
+            if (!RootShell.hasRoot()) {
+                throw IllegalStateException(context.getString(R.string.engine_err_no_root))
+            }
+
+            // Step 1: Safety backups
+            val stepBackup = context.getString(R.string.engine_step_backup)
+            report(1, stepBackup, context.getString(R.string.engine_log_check_baseline))
+            BackupManager.ensureBaselineBackup(context) { report(1, stepBackup, it) }.getOrThrow()
+            BackupManager.createBackup(
+                context = context,
+                label = context.getString(R.string.iconpack_backup_before, pack.label),
+                isAuto = true,
+                onLog = { report(1, stepBackup, it) },
+            ).getOrThrow()
+
+            try {
+                appStageDir.deleteRecursively()
+                appStageDir.mkdirs()
+
+                // Step 2: Build HyperOS icons ZIP module from Play Store icon pack
+                val stepBuild = context.getString(R.string.iconpack_step_build)
+                report(2, stepBuild, context.getString(R.string.iconpack_log_building, pack.label))
+                val stagedIconsFile = File(appStageDir, "icons")
+                val buildResult = iconPackRepository.buildIconsModuleZip(
+                    pack = pack,
+                    options = options,
+                    outputZipFile = stagedIconsFile,
+                    onLog = { report(2, stepBuild, it) },
+                )
+
+                if (!stagedIconsFile.exists() || stagedIconsFile.length() == 0L || !hasZipMagic(stagedIconsFile)) {
+                    throw IllegalStateException(context.getString(R.string.engine_err_corrupt_zip, "icons"))
+                }
+
+                // Step 3: Atomically install ONLY /data/system/theme/icons
+                val stepInstall = context.getString(R.string.iconpack_step_install)
+                report(3, stepInstall, context.getString(R.string.iconpack_log_installing))
+                val themeDir = BackupManager.THEME_DIR
+                val installCmd = buildString {
+                    append("set -e; ")
+                    append("rm -rf $rootStageDir; ")
+                    append("mkdir -p $rootStageDir $themeDir $themeDir/fonts $themeDir/boots $themeDir/rights; ")
+                    append("cp -f ${RootShell.shellQuote(stagedIconsFile.absolutePath)} $rootStageDir/icons; ")
+                    append("rm -f $themeDir/icons; ")
+                    append("cp -f $rootStageDir/icons $themeDir/icons")
+                }
+                val installRes = RootShell.execBlocking(installCmd, timeoutSec = 45)
+                if (!installRes.isSuccess) {
+                    throw IllegalStateException(
+                        context.getString(R.string.engine_err_copy, installRes.stderr.ifBlank { installRes.stdout })
+                    )
+                }
+
+                // Step 4: Update active marker, permissions/SELinux, and live reload icons
+                val stepFinalize = context.getString(R.string.engine_step_finalize)
+                report(4, stepFinalize, context.getString(R.string.engine_log_permissions))
+                val previous = readActiveTheme()
+                val updatedComponents = ((previous?.components.orEmpty()) + ThemeComponent.ICONS.id)
+                    .distinct()
+                    .sorted()
+                val marker = ActiveThemeMarker(
+                    title = previous?.title ?: pack.label,
+                    author = previous?.author ?: pack.packageName,
+                    version = previous?.version ?: pack.versionName,
+                    sha256 = previous?.sha256 ?: "iconpack:${pack.packageName}",
+                    appliedAtMs = System.currentTimeMillis(),
+                    components = updatedComponents,
+                    iconPackPackage = pack.packageName,
+                    iconPackTitle = pack.label,
+                )
+                val finalizeCmd = buildString {
+                    append("set -e; ")
+                    append("printf '%s' ${RootShell.shellQuote(marker.toJson())} > ${BackupManager.ACTIVE_MARKER}; ")
+                    append(BackupManager.fixPermissionsAndSelinuxCommand())
+                }
+                val finRes = RootShell.execBlocking(finalizeCmd, timeoutSec = 30)
+                if (!finRes.isSuccess) {
+                    throw IllegalStateException(
+                        context.getString(R.string.engine_err_permissions, finRes.stderr.ifBlank { finRes.stdout })
+                    )
+                }
+
+                report(4, stepFinalize, context.getString(R.string.engine_log_live_reload))
+                triggerLiveReload(context, apkPath, ThemeComponent.ICONS.miuiFlagNames) {
+                    report(4, stepFinalize, it)
+                }
+
+                report(
+                    4,
+                    context.getString(R.string.engine_step_done),
+                    context.getString(R.string.iconpack_log_done, pack.label, buildResult.totalWritten),
+                )
+                buildResult
             } finally {
                 appStageDir.deleteRecursively()
                 RootShell.execBlocking("rm -rf $rootStageDir")
